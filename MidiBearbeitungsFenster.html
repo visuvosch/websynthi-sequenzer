@@ -1,0 +1,3363 @@
+﻿<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MIDI Bearbeitungsfenster</title>
+    <style>
+    html { zoom: 0.8; }
+        :root {
+            --bg-main: #f6d3d3;
+            --bg-panel: #efb3b3;
+            --grid-major: #9e5757;
+            --grid-beat: #b87474;
+            --grid-sub: #cf9c9c;
+            --grid-row: #b88686;
+            --key-white: #f3f1ec;
+            --key-black: #2d2d2d;
+            --key-text-dark: #111;
+            --key-text-light: #f5f5f5;
+            --event: #b86f2f;
+            --event-shadow: #e3b288;
+            --cursor: #704747;
+            --cursor-shadow: rgba(42, 24, 24, 0.35);
+            --row-height: 22px;
+            --sidebar-width: 170px;
+            --header-height: 96px;
+            --ruler-height: 24px;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        html,
+        body {
+            margin: 0;
+            height: 100%;
+            overflow: hidden;
+            background: linear-gradient(to right, #e26565, #f7b7b7);
+            color: #efefef;
+            font-family: "Trebuchet MS", "Segoe UI", sans-serif;
+        }
+
+        body {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .kopf {
+            min-height: var(--header-height);
+            position: sticky;
+            top: 0;
+            z-index: 10;
+            flex: 0 0 auto;
+            padding: 14px 16px 10px;
+            background: linear-gradient(180deg, #c97878 0%, #b45c5c 100%);
+            border-bottom: 2px solid #8f4747;
+            display: grid;
+            gap: 6px;
+        }
+
+        .titel {
+            margin: 0;
+            font-size: 1.18rem;
+            letter-spacing: 0.02em;
+            color: #f8f8f8;
+        }
+
+        .statuszeile {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            font-size: 0.88rem;
+            color: #dedede;
+        }
+
+        .transportzeile {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .editor-wiederholung {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 8px;
+            width: fit-content;
+            margin: 0;
+            padding: 4px 8px 6px;
+            border: 1px solid #8d5555;
+            border-radius: 8px;
+            background: rgba(42, 42, 42, 0.25);
+        }
+
+        .editor-wiederholung legend {
+            padding: 0 4px;
+            color: #ececec;
+            font-size: 0.9rem;
+            font-weight: 700;
+        }
+
+        .editor-wiederholung label {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            color: #ececec;
+            font-size: 0.9rem;
+            font-weight: 700;
+            white-space: nowrap;
+        }
+
+        .editor-wiederholung input[type="range"] {
+            width: clamp(110px, 14vw, 210px);
+            height: 22px;
+            accent-color: #ffcf4d;
+        }
+
+        .editor-wiederholung output {
+            min-width: 68px;
+            color: #f8f8f8;
+            font-family: Consolas, monospace;
+            font-size: 0.86rem;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .steuer-label {
+            font-size: 0.92rem;
+            font-weight: 700;
+            color: #ececec;
+            white-space: nowrap;
+        }
+
+        .steuer-select {
+            min-height: 38px;
+            border: 1px solid #6c6c6c;
+            border-radius: 8px;
+            background: #2a2a2a;
+            color: #f0f0f0;
+            font-size: 0.92rem;
+            font-weight: 700;
+            padding: 0 12px;
+        }
+
+        .editor-spur-overlay {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 6px;
+            margin: 0;
+            padding: 3px 7px 5px;
+            border: 1px solid #8d5555;
+            border-radius: 8px;
+            background: rgba(42, 42, 42, 0.25);
+        }
+
+        .editor-spur-overlay legend {
+            padding: 0 4px;
+            color: #ececec;
+            font-size: 0.86rem;
+            font-weight: 700;
+        }
+
+        .editor-spur-overlay label {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            color: #ececec;
+            font-size: 0.82rem;
+            font-weight: 700;
+            white-space: nowrap;
+        }
+
+        .editor-spur-overlay input {
+            accent-color: #ffcf4d;
+        }
+
+        .editor-spur-farbe {
+            width: 10px;
+            height: 10px;
+            border-radius: 2px;
+            background: var(--spur-farbe);
+        }
+
+        .transport-button {
+            border: 1px solid #848484;
+            background: linear-gradient(180deg, #595959 0%, #3b3b3b 100%);
+            color: #f0f0f0;
+            border-radius: 8px;
+            min-height: 38px;
+            min-width: 90px;
+            font-weight: 700;
+            font-size: 0.92rem;
+            cursor: pointer;
+            padding: 0 12px;
+        }
+
+        .transport-button:hover {
+            background: linear-gradient(180deg, #666666 0%, #494949 100%);
+        }
+
+        .transport-button[aria-pressed="true"] {
+            border-color: #ffcf4d;
+            background: linear-gradient(180deg, #cf9d1f 0%, #a67c15 100%);
+            color: #2a2000;
+        }
+
+        .transport-button:active {
+            transform: translateY(1px);
+        }
+
+        .solo-button {
+            border: 1px solid #8d7a3d;
+            background: linear-gradient(180deg, #595030 0%, #3b3320 100%);
+            color: #f0f0f0;
+            border-radius: 8px;
+            min-height: 38px;
+            min-width: 64px;
+            font-weight: 700;
+            font-size: 0.92rem;
+            cursor: pointer;
+            padding: 0 12px;
+        }
+
+        .solo-button:hover {
+            background: linear-gradient(180deg, #6b5e38 0%, #4a3f27 100%);
+        }
+
+        .solo-button.aktiv {
+            border-color: #ffcf4d;
+            background: linear-gradient(180deg, #cf9d1f 0%, #a67c15 100%);
+            color: #2a2000;
+            box-shadow: 0 0 8px rgba(255, 207, 77, 0.6);
+        }
+
+        .solo-button.aktiv.wartend {
+            border-color: #8d7a3d;
+            background: linear-gradient(180deg, #6b5e38 0%, #4a3f27 100%);
+            color: #e8dcb8;
+            box-shadow: none;
+            opacity: 0.75;
+        }
+
+        .statuschip {
+            padding: 4px 10px;
+            border: 1px solid #8d5555;
+            border-radius: 999px;
+            background: #b96868;
+            font-size: 0.88rem;
+            white-space: nowrap;
+        }
+
+        .arbeitsbereich {
+            flex: 1;
+            display: grid;
+            grid-template-columns: var(--sidebar-width) 8px 1fr;
+            min-height: 0;
+        }
+
+        .sidebar-resizer {
+            position: relative;
+            cursor: col-resize;
+            background: linear-gradient(180deg, #c77a7a 0%, #b25c5c 100%);
+            border-left: 1px solid #8f4747;
+            border-right: 1px solid #8f4747;
+        }
+
+        .sidebar-resizer::before {
+            content: "";
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 3px;
+            height: 52px;
+            transform: translate(-50%, -50%);
+            border-radius: 999px;
+            background: rgba(255, 241, 241, 0.78);
+            box-shadow: -2px 0 0 rgba(143, 71, 71, 0.6), 2px 0 0 rgba(143, 71, 71, 0.6);
+        }
+
+        .sidebar-resizer:hover {
+            background: linear-gradient(180deg, #cf8686 0%, #bb6666 100%);
+        }
+
+        .grid-bereich {
+            display: flex;
+            flex-direction: column;
+            min-height: 0;
+            min-width: 0;
+        }
+
+        .tastatur-scroller,
+        .grid-scroller {
+            height: 100%;
+            overflow-y: auto;
+            min-height: 0;
+        }
+
+        .tastatur-scroller {
+            overflow-x: hidden;
+            border-right: 2px solid #9f6666;
+            background: #d7a4a4;
+            scrollbar-width: thin;
+        }
+
+        .tastatur-top-spacer {
+            height: var(--ruler-height);
+            border-bottom: 1px solid #9b6464;
+            background: linear-gradient(180deg, #d89a9a 0%, #cc8a8a 100%);
+        }
+
+        .tastatur {
+            width: 100%;
+            background: #ccc9c1;
+            padding: 0 0 0 4px;
+        }
+
+        .taste {
+            height: var(--row-height);
+            line-height: var(--row-height);
+            padding: 0 10px 0 8px;
+            border-bottom: 1px solid #383838;
+            font-size: 0.74rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            user-select: none;
+            width: 100%;
+            letter-spacing: 0.02em;
+        }
+
+        .taste.weiss {
+            background: linear-gradient(90deg, #f8f6ef 0%, #ebe7de 100%);
+            color: var(--key-text-dark);
+            border-bottom-color: #b0b0b0;
+            border-right: 1px solid #b9aaa0;
+            box-shadow: inset -1px 0 0 rgba(255, 255, 255, 0.6);
+        }
+
+        .taste.schwarz {
+            background: linear-gradient(90deg, #4a4a4a 0%, #262626 100%);
+            color: var(--key-text-light);
+            border-bottom-color: #555;
+            width: 82%;
+            margin-left: 0;
+            border-radius: 0 6px 6px 0;
+            box-shadow: inset -1px 0 0 rgba(255, 255, 255, 0.08), 1px 1px 4px rgba(0, 0, 0, 0.2);
+        }
+
+        .grid-scroller {
+            position: relative;
+            overflow-x: auto;
+            background: #d8a0a0;
+            scrollbar-width: thin;
+        }
+
+        .takt-ruler {
+            height: var(--ruler-height);
+            overflow: hidden;
+            border-bottom: 2px solid #9b6464;
+            background: linear-gradient(180deg, #cf8686 0%, #bf7373 100%);
+            position: relative;
+            position: sticky;
+            top: 0;
+            z-index: 6;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.45);
+        }
+
+        .takt-ruler-labels {
+            position: relative;
+            height: 100%;
+            will-change: transform;
+        }
+
+        .takt-label {
+            position: absolute;
+            top: 3px;
+            color: #e9e9e9;
+            font: bold 11px "Trebuchet MS", "Segoe UI", sans-serif;
+            white-space: nowrap;
+            transform: translateX(3px);
+            pointer-events: none;
+        }
+
+        .grid-flache {
+            position: relative;
+            min-height: 100%;
+        }
+
+        .selection-box {
+            position: absolute;
+            border: 1px dashed #9ed0ff;
+            background: rgba(120, 180, 255, 0.18);
+            pointer-events: none;
+            display: none;
+            z-index: 4;
+        }
+
+        .resize-hint {
+            position: absolute;
+            min-width: 84px;
+            padding: 2px 7px;
+            border: 1px solid #7b5b31;
+            border-radius: 7px;
+            background: rgba(38, 29, 18, 0.9);
+            color: #ffe8bd;
+            font-size: 0.72rem;
+            font-weight: 700;
+            white-space: nowrap;
+            pointer-events: none;
+            display: none;
+            z-index: 9;
+            transform: translate(-50%, -120%);
+        }
+
+        .context-menu {
+            position: fixed;
+            min-width: 208px;
+            border: 1px solid #6b6b6b;
+            border-radius: 10px;
+            background: linear-gradient(180deg, #2f2f2f 0%, #222 100%);
+            box-shadow: 0 12px 28px rgba(0, 0, 0, 0.55);
+            padding: 5px;
+            z-index: 50;
+            display: none;
+        }
+
+        .context-menu[aria-hidden="false"] {
+            display: block;
+        }
+
+        .context-menu-button {
+            width: 100%;
+            border: 1px solid #6e6e6e;
+            background: #3a3a3a;
+            color: #f3f3f3;
+            border-radius: 7px;
+            min-height: 24px;
+            font-size: 0.74rem;
+            font-weight: 700;
+            text-align: center;
+            padding: 0 6px;
+            cursor: pointer;
+        }
+
+        .context-menu-button:hover:not(:disabled) {
+            background: #4a4a4a;
+            border-color: #989898;
+        }
+
+        .context-menu-button:disabled {
+            opacity: 0.45;
+            cursor: default;
+        }
+
+        .context-menu-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 4px;
+        }
+
+        .context-menu-velocity {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-top: 6px;
+            padding: 6px 4px 2px;
+            border-top: 1px solid #4a4a4a;
+        }
+
+        .context-menu-velocity-label {
+            font-size: 0.7rem;
+            font-weight: 700;
+            color: #cfcfcf;
+            writing-mode: vertical-rl;
+            transform: rotate(180deg);
+        }
+
+        .context-menu-velocity-slider {
+            -webkit-appearance: slider-vertical;
+            appearance: slider-vertical;
+            writing-mode: vertical-lr;
+            direction: rtl;
+            width: 22px;
+            height: 96px;
+            accent-color: #6fb2ff;
+            cursor: pointer;
+        }
+
+        .context-menu-velocity-slider:disabled {
+            opacity: 0.4;
+            cursor: default;
+        }
+
+        .context-menu-velocity-wert {
+            font-size: 0.74rem;
+            font-weight: 700;
+            color: #f3f3f3;
+            min-width: 26px;
+            text-align: center;
+        }
+
+        #midiGridCanvas {
+            display: block;
+            image-rendering: auto;
+        }
+
+        .noten-hover-hinweis {
+            position: fixed;
+            z-index: 100;
+            display: none;
+            padding: 4px 8px;
+            border: 1px solid #ffcf4d;
+            border-radius: 5px;
+            background: #222;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.45);
+            color: #fff;
+            font-size: 0.78rem;
+            font-weight: 700;
+            line-height: 1;
+            pointer-events: none;
+            white-space: nowrap;
+        }
+
+        .cursor {
+            position: absolute;
+            top: 0;
+            bottom: 0;
+            width: 2px;
+            background: var(--cursor);
+            border-radius: 1px;
+            box-shadow: 0 0 2px var(--cursor-shadow);
+            pointer-events: auto;
+            touch-action: none;
+            cursor: ew-resize;
+            transform: translateX(0px);
+            z-index: 8;
+        }
+
+        @media (max-width: 900px) {
+            :root {
+                --sidebar-width: 120px;
+                --row-height: 20px;
+                --header-height: 110px;
+            }
+
+            .titel {
+                font-size: 1.02rem;
+            }
+
+            .statuszeile {
+                gap: 8px;
+                font-size: 0.8rem;
+            }
+
+            .transportzeile {
+                gap: 8px;
+            }
+
+            .steuer-select,
+            .transport-button,
+            .solo-button {
+                min-height: 36px;
+                font-size: 0.86rem;
+            }
+
+            .taste {
+                font-size: 0.68rem;
+                padding: 0 8px 0 6px;
+            }
+
+            .taste.schwarz {
+                width: 78%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header class="kopf">
+        <h1 class="titel">MIDI Bearbeitungsfenster</h1>
+        <div class="statuszeile">
+            <span id="spurInfo" class="statuschip">Spur: MIDI Spur 1</span>
+            <span id="zeitInfo" class="statuschip">Zeitbasis: 0.00 s</span>
+            <span id="eventInfo" class="statuschip">Events: 0</span>
+            <span id="selectionInfo" class="statuschip">Auswahl: 0</span>
+            <span id="syncInfo" class="statuschip">Sync: warte auf Daten</span>
+        </div>
+            <div class="transportzeile" aria-label="Transportsteuerung">
+                <label class="steuer-label" for="editorSpurFokus">Spur</label>
+                <select id="editorSpurFokus" class="steuer-select" aria-label="Spurfokus fuer MIDI-Bearbeitung">
+                    <option value="0">MIDI 1</option>
+                    <option value="1">MIDI 2</option>
+                    <option value="2">MIDI 3</option>
+                    <option value="3">MIDI 4</option>
+                </select>
+                <fieldset class="editor-spur-overlay" aria-label="Zusatzspuren im Editor">
+                    <legend>Zusatzspuren</legend>
+                    <label><input type="checkbox" class="editor-spur-overlay-auswahl" data-track-index="0"><span class="editor-spur-farbe" style="--spur-farbe: #36a2eb"></span>MIDI 1</label>
+                    <label><input type="checkbox" class="editor-spur-overlay-auswahl" data-track-index="1"><span class="editor-spur-farbe" style="--spur-farbe: #45b36b"></span>MIDI 2</label>
+                    <label><input type="checkbox" class="editor-spur-overlay-auswahl" data-track-index="2"><span class="editor-spur-farbe" style="--spur-farbe: #bb70d4"></span>MIDI 3</label>
+                    <label><input type="checkbox" class="editor-spur-overlay-auswahl" data-track-index="3"><span class="editor-spur-farbe" style="--spur-farbe: #e0a52e"></span>MIDI 4</label>
+                </fieldset>
+                <button type="button" id="editorSoloButton" class="solo-button" title="Nur die fokussierte Spur solo hoeren">Solo</button>
+                <label class="steuer-label" for="editorQuantisierung">Quant</label>
+                <select id="editorQuantisierung" class="steuer-select" aria-label="Quantisierung fuer Raster und Bearbeitung">
+                    <option value="16" data-beats="0.0625">1/64</option>
+                    <option value="8" data-beats="0.125">1/32</option>
+                    <option value="4" data-beats="0.25" selected>1/16</option>
+                    <option value="2" data-beats="0.5">1/8</option>
+                    <option value="1" data-beats="1">1/4</option>
+                    <option value="half" data-beats="2">1/2</option>
+                    <option value="bar-1" data-bars="1">1 Takt</option>
+                    <option value="bar-2" data-bars="2">2 Takte</option>
+                    <option value="bar-3" data-bars="3">3 Takte</option>
+                    <option value="bar-4" data-bars="4">4 Takte</option>
+                    <option value="bar-5" data-bars="5">5 Takte</option>
+                    <option value="bar-6" data-bars="6">6 Takte</option>
+                    <option value="bar-8" data-bars="8">8 Takte</option>
+                    <option value="bar-9" data-bars="9">9 Takte</option>
+                    <option value="bar-10" data-bars="10">10 Takte</option>
+                </select>
+                <button type="button" id="editorGridLockButton" class="transport-button" aria-pressed="false" title="Raster fixieren und Events auswaehlen">Raster: frei</button>
+                <button type="button" id="editorQuantisierenButton" class="transport-button" title="Start und Laenge der Auswahl (sonst aller Events der Spur) auf das Raster setzen">Quantisieren</button>
+                <button type="button" id="transportZurueck" class="transport-button">Zurueck</button>
+                <button type="button" id="transportStartStop" class="transport-button">Start</button>
+                <button type="button" id="transportStop" class="transport-button">Stop</button>
+                <button type="button" id="transportVor" class="transport-button">Vor</button>
+                <span id="transportInfo" class="statuschip">Transport: bereit</span>
+            </div>
+            <fieldset class="editor-wiederholung" aria-label="Taktwiederholungsbereich">
+                <legend>Taktwiederholung</legend>
+                <label for="editorWiederholungAktiv">
+                    <input type="checkbox" id="editorWiederholungAktiv">
+                    Aktiv
+                </label>
+                <label for="editorWiederholungStart">Start
+                    <input type="range" id="editorWiederholungStart" min="0" max="32" step="1" value="0" aria-label="Start des Taktwiederholungsbereichs">
+                    <output id="editorWiederholungStartWert">1.1.0</output>
+                </label>
+                <label for="editorWiederholungEnde">Ende
+                    <input type="range" id="editorWiederholungEnde" min="1" max="32" step="1" value="32" aria-label="Ende des Taktwiederholungsbereichs">
+                    <output id="editorWiederholungEndeWert">9.1.0</output>
+                </label>
+            </fieldset>
+    </header>
+
+    <main class="arbeitsbereich">
+        <section id="keyboardScroller" class="tastatur-scroller" aria-label="Klaviertastatur C0 bis C8">
+            <div id="keyboardTopSpacer" class="tastatur-top-spacer" aria-hidden="true"></div>
+            <div id="keyboard" class="tastatur"></div>
+        </section>
+
+        <div id="sidebarResizer" class="sidebar-resizer" aria-hidden="true" title="Tastaturbreite ziehen"></div>
+
+        <section class="grid-bereich" aria-label="MIDI Event Gitter mit Taktleiste">
+            <div id="taktRuler" class="takt-ruler" aria-label="Taktnummern">
+                <div id="taktRulerLabels" class="takt-ruler-labels"></div>
+            </div>
+            <section id="gridScroller" class="grid-scroller" aria-label="MIDI Event Gitter">
+                <div id="gridSurface" class="grid-flache">
+                    <canvas id="midiGridCanvas" width="1600" height="1080"></canvas>
+                    <div id="selectionBox" class="selection-box" aria-hidden="true"></div>
+                    <div id="resizeHint" class="resize-hint" aria-hidden="true"></div>
+                    <div id="cursor" class="cursor" aria-hidden="true"></div>
+                </div>
+            </section>
+        </section>
+    </main>
+
+    <div id="contextMenu" class="context-menu" aria-hidden="true" role="menu" aria-label="Auswahlaktionen">
+        <div class="context-menu-grid">
+            <button type="button" id="contextCopy" class="context-menu-button" role="menuitem">Kopieren</button>
+            <button type="button" id="contextPaste" class="context-menu-button" role="menuitem">Einfuegen</button>
+            <button type="button" id="contextDelete" class="context-menu-button" role="menuitem">Loeschen</button>
+            <button type="button" id="contextClear" class="context-menu-button" role="menuitem">Aufheben</button>
+        </div>
+        <div class="context-menu-velocity">
+            <span class="context-menu-velocity-label">Velocity</span>
+            <input type="range" id="contextVelocity" class="context-menu-velocity-slider" min="1" max="127" step="1" value="96" orient="vertical" aria-label="Velocity des selektierten Events">
+            <output id="contextVelocityWert" class="context-menu-velocity-wert">96</output>
+        </div>
+    </div>
+    <div id="notenHoverHinweis" class="noten-hover-hinweis" aria-hidden="true"></div>
+
+    <script>
+        (function () {
+            "use strict";
+
+            var kanalName = "midimixer-aufnahme-fenster";
+            var midiMin = 12;   // C0
+            var midiMax = 108;  // C8
+            var noten = [];
+            var schwarzeHalbtoene = { 1: true, 3: true, 6: true, 8: true, 10: true };
+            var notenNamen = ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"];
+
+            var kanal = null;
+            var letzterSnapshot = null;
+            var fokusIndex = 0;
+            var eventCache = [[], [], [], []];
+            var aktiveTrackDaten = null;
+            var overlaySpurAuswahl = [false, false, false, false];
+            var overlaySpurFarben = ["#36a2eb", "#45b36b", "#bb70d4", "#e0a52e"];
+
+            var keyboardScroller = document.getElementById("keyboardScroller");
+            var gridScroller = document.getElementById("gridScroller");
+            var keyboard = document.getElementById("keyboard");
+            var keyboardTopSpacer = document.getElementById("keyboardTopSpacer");
+            var sidebarResizer = document.getElementById("sidebarResizer");
+            var taktRuler = document.getElementById("taktRuler");
+            var taktRulerLabels = document.getElementById("taktRulerLabels");
+            var gridSurface = document.getElementById("gridSurface");
+            var canvas = document.getElementById("midiGridCanvas");
+            var selectionBox = document.getElementById("selectionBox");
+            var resizeHint = document.getElementById("resizeHint");
+            var cursor = document.getElementById("cursor");
+            var contextMenu = document.getElementById("contextMenu");
+            var notenHoverHinweis = document.getElementById("notenHoverHinweis");
+            var ctx = canvas.getContext("2d");
+
+            var spurInfo = document.getElementById("spurInfo");
+            var zeitInfo = document.getElementById("zeitInfo");
+            var eventInfo = document.getElementById("eventInfo");
+            var selectionInfo = document.getElementById("selectionInfo");
+            var syncInfo = document.getElementById("syncInfo");
+            var transportInfo = document.getElementById("transportInfo");
+            var transportStartStopButton = document.getElementById("transportStartStop");
+            var spurFokusSelect = document.getElementById("editorSpurFokus");
+            var overlaySpurCheckboxen = Array.prototype.slice.call(document.querySelectorAll(".editor-spur-overlay-auswahl"));
+            var editorSoloButton = document.getElementById("editorSoloButton");
+            var quantisierungSelect = document.getElementById("editorQuantisierung");
+            var editorGridLockButton = document.getElementById("editorGridLockButton");
+            var editorWiederholungAktiv = document.getElementById("editorWiederholungAktiv");
+            var editorWiederholungStart = document.getElementById("editorWiederholungStart");
+            var editorWiederholungEnde = document.getElementById("editorWiederholungEnde");
+            var editorWiederholungStartWert = document.getElementById("editorWiederholungStartWert");
+            var editorWiederholungEndeWert = document.getElementById("editorWiederholungEndeWert");
+            var wiederholungMaxSchritt = 32;
+            var wiederholungSchritteProSchlag = 4;
+            var editorWiederholungZuletztGeaendert = 0;
+            var contextCopyButton = document.getElementById("contextCopy");
+            var contextPasteButton = document.getElementById("contextPaste");
+            var contextDeleteButton = document.getElementById("contextDelete");
+            var contextClearButton = document.getElementById("contextClear");
+            var contextVelocitySlider = document.getElementById("contextVelocity");
+            var contextVelocityWert = document.getElementById("contextVelocityWert");
+
+            var rowHeight = 22;
+            var totalDauerMs = 8000;
+            var bars = 8;
+            var beatsPerBar = 4;
+            var subdivision = 1;
+            var quantisierungLokal = false;
+            var rasterFixiert = false;
+            var resizeHitBreitePx = 8;
+            var basisGridBreite = 0;
+
+            var cursorBasisMs = 0;
+            var cursorEmpfangZeit = performance.now();
+            var cursorGeschwindigkeit = 0;
+            var animationId = 0;
+            var sichtbareEventTreffer = [];
+            var dragStatus = null;
+            var auswahlStatus = null;
+            var selektierteEventIds = new Set();
+            var letzteAuswahlRect = null;
+            var selectionClipboard = [];
+            var letzterPointerRaster = { timeMs: 0, note: 60 };
+            var wartetAufPastePosition = false;
+            var transportLaeuft = false;
+            var manuellerAktivIndex = -1;
+            var letzterAufnahmeStatus = [false, false, false, false];
+            var aktuellerSoloIndex = -1;
+            var aktuellerSoloFokussiert = true;
+            var sidebarResizeStatus = null;
+            var startScrollInitialisiert = false;
+            var cursorDragStatus = null;
+            var taktRulerDragAktiv = false;
+            var resizeStatus = null;
+
+            function clamp(v, min, max) {
+                return Math.max(min, Math.min(max, v));
+            }
+
+            function erstelleNotenliste() {
+                noten = [];
+                for (var midi = midiMax; midi >= midiMin; midi -= 1) {
+                    noten.push(midi);
+                }
+            }
+
+            function midiZuLabel(note) {
+                var name = notenNamen[note % 12];
+                var oktave = Math.floor(note / 12) - 1;
+                return name + String(oktave);
+            }
+
+            function zeigeNotenHoverHinweis(clientX, clientY) {
+                if (!notenHoverHinweis) {
+                    return;
+                }
+
+                var zeile = clamp(Math.floor(pointerZuCanvas(clientX, clientY).y / rowHeight), 0, noten.length - 1);
+                var note = clamp(midiMax - zeile, midiMin, midiMax);
+                notenHoverHinweis.textContent = midiZuLabel(note);
+                notenHoverHinweis.style.display = "block";
+                notenHoverHinweis.setAttribute("aria-hidden", "false");
+
+                // Die Seite ist per CSS-Zoom skaliert: fixed-Koordinaten wirken im Layout-Raum.
+                var mausX = clientX / SEITEN_ZOOM;
+                var mausY = clientY / SEITEN_ZOOM;
+                var abstand = 10;
+                var links = mausX + abstand;
+                var oben = mausY - (notenHoverHinweis.offsetHeight / 2);
+                if (links + notenHoverHinweis.offsetWidth > (window.innerWidth / SEITEN_ZOOM) - 6) {
+                    links = mausX - notenHoverHinweis.offsetWidth - abstand;
+                }
+                if (oben + notenHoverHinweis.offsetHeight > (window.innerHeight / SEITEN_ZOOM) - 6) {
+                    oben = (window.innerHeight / SEITEN_ZOOM) - notenHoverHinweis.offsetHeight - 6;
+                }
+                notenHoverHinweis.style.left = String(Math.max(6, links)) + "px";
+                notenHoverHinweis.style.top = String(Math.max(6, oben)) + "px";
+            }
+
+            function versteckeNotenHoverHinweis() {
+                if (!notenHoverHinweis) {
+                    return;
+                }
+                notenHoverHinweis.style.display = "none";
+                notenHoverHinweis.setAttribute("aria-hidden", "true");
+            }
+
+            function setzeSidebarBreite(breitePx) {
+                var viewportBreite = Math.max(320, window.innerWidth || 0);
+                var minBreite = viewportBreite <= 900 ? 120 : 140;
+                var maxBreite = Math.max(minBreite, Math.floor(viewportBreite * 0.42));
+                var normBreite = clamp(Math.round(Number(breitePx) || minBreite), minBreite, maxBreite);
+                document.documentElement.style.setProperty("--sidebar-width", String(normBreite) + "px");
+            }
+
+            function positioniereStartansichtAufC3BisC4() {
+                if (startScrollInitialisiert || !keyboardScroller || !gridScroller) {
+                    return;
+                }
+
+                var zielNoteUnten = 48; // C3
+                var zielNoteOben = 60;  // C4
+                var rowOben = midiMax - zielNoteOben;
+                var rowUnten = midiMax - zielNoteUnten;
+                var mitteY = (((rowOben + rowUnten) / 2) + 0.5) * rowHeight;
+                var maxScroll = Math.max(0, keyboard.scrollHeight - keyboardScroller.clientHeight);
+                var zielScrollTop = clamp(Math.round(mitteY - (keyboardScroller.clientHeight / 2)), 0, maxScroll);
+
+                keyboardScroller.scrollTop = zielScrollTop;
+                gridScroller.scrollTop = zielScrollTop;
+                startScrollInitialisiert = true;
+            }
+
+            function istSchwarzeTaste(note) {
+                return Boolean(schwarzeHalbtoene[note % 12]);
+            }
+
+            function baueTastatur() {
+                keyboard.innerHTML = "";
+                for (var i = 0; i < noten.length; i += 1) {
+                    var note = noten[i];
+                    var row = document.createElement("div");
+                    row.className = "taste " + (istSchwarzeTaste(note) ? "schwarz" : "weiss");
+                    row.style.height = rowHeight + "px";
+                    row.style.lineHeight = rowHeight + "px";
+
+                    var label = document.createElement("span");
+                    label.textContent = midiZuLabel(note);
+                    var nummer = document.createElement("span");
+                    nummer.textContent = String(note);
+
+                    row.appendChild(label);
+                    row.appendChild(nummer);
+                    keyboard.appendChild(row);
+                }
+            }
+
+            function holeFokusIndex(snapshot) {
+                if (Number.isFinite(manuellerAktivIndex) && manuellerAktivIndex >= 0 && manuellerAktivIndex <= 3) {
+                    return manuellerAktivIndex;
+                }
+
+                if (snapshot && Number.isFinite(snapshot.manualActiveIndex) && snapshot.manualActiveIndex >= 0 && snapshot.manualActiveIndex <= 3) {
+                    return snapshot.manualActiveIndex;
+                }
+
+                if (snapshot && Number.isFinite(snapshot.focusedMidiIndex) && snapshot.focusedMidiIndex >= 0 && snapshot.focusedMidiIndex <= 3) {
+                    return snapshot.focusedMidiIndex;
+                }
+                if (snapshot && Number.isFinite(snapshot.activeIndex) && snapshot.activeIndex >= 0 && snapshot.activeIndex <= 3) {
+                    return snapshot.activeIndex;
+                }
+                return 0;
+            }
+
+            function aktualisiereCanvasGroesse() {
+                var cssRowHeight = Number.parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--row-height"));
+                rowHeight = Number.isFinite(cssRowHeight) && cssRowHeight > 0 ? Math.round(cssRowHeight) : 22;
+
+                var rulerHoehe = Number.parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--ruler-height"));
+                if (keyboardTopSpacer && Number.isFinite(rulerHoehe) && rulerHoehe > 0) {
+                    keyboardTopSpacer.style.height = String(Math.round(rulerHoehe)) + "px";
+                }
+
+                if (!(basisGridBreite > 0)) {
+                    basisGridBreite = Math.max(1600, Math.floor(gridScroller.clientWidth * 2.2));
+                }
+
+                var minBreite = basisGridBreite;
+                var hoehe = Math.max(1, noten.length * rowHeight);
+
+                if (canvas.width !== minBreite || canvas.height !== hoehe) {
+                    canvas.width = minBreite;
+                    canvas.height = hoehe;
+                }
+
+                canvas.style.width = minBreite + "px";
+                canvas.style.height = hoehe + "px";
+                gridSurface.style.width = minBreite + "px";
+                gridSurface.style.height = hoehe + "px";
+
+                if (taktRulerLabels) {
+                    taktRulerLabels.style.width = minBreite + "px";
+                }
+            }
+
+            function renderTaktRuler() {
+                if (!taktRulerLabels) {
+                    return;
+                }
+
+                taktRulerLabels.innerHTML = "";
+
+                var beatDauerMs = 60000 / 120;
+                var barDauerMs = beatDauerMs * Math.max(1, beatsPerBar);
+                var pxProTakt = (barDauerMs / Math.max(1, totalDauerMs)) * Math.max(1, canvas.width);
+                var minLabelAbstand = 44;
+                var labelSchritt = Math.max(1, Math.ceil(minLabelAbstand / Math.max(1, pxProTakt)));
+                var takteGesamt = Math.max(1, Math.ceil(totalDauerMs / Math.max(1, barDauerMs)));
+
+                for (var takt = 1; takt <= takteGesamt; takt += labelSchritt) {
+                    var taktStartMs = (takt - 1) * barDauerMs;
+                    var xLabel = Math.round((taktStartMs / Math.max(1, totalDauerMs)) * (canvas.width - 1));
+                    if (xLabel > canvas.width - 14) {
+                        break;
+                    }
+
+                    var label = document.createElement("span");
+                    label.className = "takt-label";
+                    label.style.left = String(xLabel) + "px";
+                    label.textContent = String(takt);
+                    taktRulerLabels.appendChild(label);
+                }
+
+                synchronisiereTaktRulerScroll();
+            }
+
+            function synchronisiereTaktRulerScroll() {
+                if (!taktRulerLabels || !gridScroller) {
+                    return;
+                }
+
+                taktRulerLabels.style.transform = "translateX(" + String(-Math.max(0, gridScroller.scrollLeft)) + "px)";
+            }
+
+            function zeichneGitter() {
+                if (!ctx) {
+                    return;
+                }
+
+                var breite = canvas.width;
+                var hoehe = canvas.height;
+                ctx.clearRect(0, 0, breite, hoehe);
+                ctx.fillStyle = "#f2c6c6";
+                ctx.fillRect(0, 0, breite, hoehe);
+
+                var beatDauerMs = 60000 / 120;
+                var barDauerMs = beatDauerMs * Math.max(1, beatsPerBar);
+                var subDauerMs = beatDauerMs * holeQuantisierungSchrittBeats();
+
+                ctx.lineWidth = 1;
+                ctx.strokeStyle = getComputedStyle(document.documentElement).getPropertyValue("--grid-sub").trim();
+                for (var tSub = 0; tSub <= totalDauerMs; tSub += subDauerMs) {
+                    var xSub = Math.round((tSub / totalDauerMs) * (breite - 1)) + 0.5;
+                    ctx.beginPath();
+                    ctx.moveTo(xSub, 0);
+                    ctx.lineTo(xSub, hoehe);
+                    ctx.stroke();
+                }
+
+                ctx.strokeStyle = getComputedStyle(document.documentElement).getPropertyValue("--grid-beat").trim();
+                for (var tBeat = 0; tBeat <= totalDauerMs; tBeat += beatDauerMs) {
+                    var xBeat = Math.round((tBeat / totalDauerMs) * (breite - 1)) + 0.5;
+                    ctx.beginPath();
+                    ctx.moveTo(xBeat, 0);
+                    ctx.lineTo(xBeat, hoehe);
+                    ctx.stroke();
+                }
+
+                ctx.strokeStyle = getComputedStyle(document.documentElement).getPropertyValue("--grid-major").trim();
+                ctx.lineWidth = 1.5;
+                for (var tBar = 0; tBar <= totalDauerMs; tBar += barDauerMs) {
+                    var xBar = Math.round((tBar / totalDauerMs) * (breite - 1)) + 0.5;
+                    ctx.beginPath();
+                    ctx.moveTo(xBar, 0);
+                    ctx.lineTo(xBar, hoehe);
+                    ctx.stroke();
+                }
+
+                var rowColor = getComputedStyle(document.documentElement).getPropertyValue("--grid-row").trim();
+                var cLineColor = "#9a9a9a";
+                for (var r = 0; r <= noten.length; r += 1) {
+                    var y = Math.round(r * rowHeight);
+                    // Linie oberhalb von Zeile r entspricht MIDI-Note noten[r] (fuer r < noten.length).
+                    // fillRect vermeidet Anti-Aliasing-Schwankungen zwischen benachbarten Linien.
+                    var istCLinie = r < noten.length && (noten[r] % 12 === 0);
+                    ctx.fillStyle = istCLinie ? cLineColor : rowColor;
+                    ctx.fillRect(0, y, breite, istCLinie ? 2 : 1);
+                }
+            }
+
+            function zeichneVertikaleRasterlinienOverlay() {
+                if (!ctx) {
+                    return;
+                }
+
+                var breite = canvas.width;
+                var hoehe = canvas.height;
+                var beatDauerMs = 60000 / 120;
+                var barDauerMs = beatDauerMs * Math.max(1, beatsPerBar);
+                var subDauerMs = beatDauerMs * holeQuantisierungSchrittBeats();
+
+                ctx.save();
+
+                ctx.lineWidth = 1;
+                ctx.strokeStyle = getComputedStyle(document.documentElement).getPropertyValue("--grid-sub").trim();
+                for (var tSub = 0; tSub <= totalDauerMs; tSub += subDauerMs) {
+                    var xSub = Math.round((tSub / totalDauerMs) * (breite - 1)) + 0.5;
+                    ctx.beginPath();
+                    ctx.moveTo(xSub, 0);
+                    ctx.lineTo(xSub, hoehe);
+                    ctx.stroke();
+                }
+
+                ctx.strokeStyle = getComputedStyle(document.documentElement).getPropertyValue("--grid-beat").trim();
+                for (var tBeat = 0; tBeat <= totalDauerMs; tBeat += beatDauerMs) {
+                    var xBeat = Math.round((tBeat / totalDauerMs) * (breite - 1)) + 0.5;
+                    ctx.beginPath();
+                    ctx.moveTo(xBeat, 0);
+                    ctx.lineTo(xBeat, hoehe);
+                    ctx.stroke();
+                }
+
+                ctx.strokeStyle = getComputedStyle(document.documentElement).getPropertyValue("--grid-major").trim();
+                ctx.lineWidth = 1.5;
+                for (var tBar = 0; tBar <= totalDauerMs; tBar += barDauerMs) {
+                    var xBar = Math.round((tBar / totalDauerMs) * (breite - 1)) + 0.5;
+                    ctx.beginPath();
+                    ctx.moveTo(xBar, 0);
+                    ctx.lineTo(xBar, hoehe);
+                    ctx.stroke();
+                }
+
+                ctx.restore();
+            }
+
+            function zeichneEvents() {
+                if (!ctx || !aktiveTrackDaten) {
+                    return;
+                }
+
+                var breite = canvas.width;
+                sichtbareEventTreffer = [];
+                // Kein Schatten: sonst wirkt der rechte Rasterstrich in Event-Hoehe optisch verschoben/ausgewaschen.
+                ctx.shadowBlur = 0;
+
+                function zeichneSpurEvents(trackIndex, events, istFokus) {
+                    var spurFarbe = istFokus
+                        ? getComputedStyle(document.documentElement).getPropertyValue("--event").trim()
+                        : overlaySpurFarben[trackIndex];
+                    ctx.fillStyle = spurFarbe;
+
+                    for (var i = 0; i < events.length; i += 1) {
+                        var ev = events[i] || {};
+                        var eventId = typeof ev.eventId === "string" ? ev.eventId : "";
+                        var note = clamp(Number(ev.note) || midiMin, midiMin, midiMax);
+                        var velocity = clamp(Number(ev.velocity) || 1, 1, 127);
+                        var zeitMs = Math.max(0, Number(ev.timeMs) || 0);
+                        var durationMs = Math.max(1, Number(ev.durationMs) || holeRasterSchrittMs());
+                        var endeMs = clamp(zeitMs + durationMs, 0, totalDauerMs);
+                        // Gleiche Rundung wie bei den Rasterlinien, damit Events exakt auf den Linien beginnen.
+                        var x = Math.round((clamp(zeitMs, 0, totalDauerMs) / totalDauerMs) * (breite - 1));
+                        var xEnde = Math.round((endeMs / totalDauerMs) * (breite - 1));
+
+                        var row = midiMax - note;
+                        var y = row * rowHeight + 2;
+                        var hoehe = Math.max(4, rowHeight - 4);
+                        if (xEnde < x) {
+                            xEnde = x;
+                        }
+                        var breiteEvent = Math.max(2, (xEnde - x) + 1);
+
+                        var istSelektiert = istFokus && eventId && selektierteEventIds.has(eventId);
+                        ctx.globalAlpha = istFokus
+                            ? (istSelektiert ? 0.85 : (0.52 + (velocity / 127) * 0.48))
+                            : (0.4 + (velocity / 127) * 0.35);
+                        ctx.fillRect(x, y, breiteEvent, hoehe);
+
+                        if (istFokus) {
+                            // Rechter Griff fuer Laengen-Resize.
+                            var griffBreite = Math.min(5, Math.max(2, breiteEvent));
+                            ctx.save();
+                            ctx.fillStyle = istSelektiert ? "#ffe9bf" : "#ffd08c";
+                            ctx.globalAlpha = istSelektiert ? 0.95 : 0.8;
+                            ctx.fillRect((x + breiteEvent) - griffBreite, y, griffBreite, hoehe);
+                            ctx.restore();
+                        } else {
+                            ctx.save();
+                            ctx.globalAlpha = 0.85;
+                            ctx.strokeStyle = spurFarbe;
+                            ctx.lineWidth = 1;
+                            ctx.strokeRect(x + 0.5, y + 0.5, Math.max(1, breiteEvent - 1), Math.max(1, hoehe - 1));
+                            ctx.restore();
+                        }
+
+                        if (istSelektiert) {
+                            ctx.save();
+                            ctx.fillStyle = "rgba(120, 180, 255, 0.28)";
+                            ctx.fillRect(x, y, breiteEvent, hoehe);
+                            ctx.strokeStyle = "#9ed0ff";
+                            ctx.lineWidth = 1.6;
+                            ctx.strokeRect(x + 0.5, y + 0.5, Math.max(1, breiteEvent - 1), Math.max(1, hoehe - 1));
+                            ctx.restore();
+                        }
+
+                        if (istFokus) {
+                            sichtbareEventTreffer.push({
+                                eventId: eventId,
+                                note: note,
+                                velocity: velocity,
+                                timeMs: zeitMs,
+                                durationMs: durationMs,
+                                x1: x,
+                                x2: x + breiteEvent - 1,
+                                y1: y,
+                                y2: y + hoehe
+                            });
+                        }
+                    }
+                }
+
+                for (var trackIndex = 0; trackIndex < overlaySpurAuswahl.length; trackIndex += 1) {
+                    if (trackIndex !== aktiveTrackDaten.index && overlaySpurAuswahl[trackIndex]) {
+                        zeichneSpurEvents(trackIndex, eventCache[trackIndex] || [], false);
+                    }
+                }
+                zeichneSpurEvents(
+                    aktiveTrackDaten.index,
+                    Array.isArray(aktiveTrackDaten.noteEvents) ? aktiveTrackDaten.noteEvents : [],
+                    true
+                );
+
+                ctx.globalAlpha = 1;
+                zeichneVertikaleRasterlinienOverlay();
+            }
+
+            function holeCursorZeitMs() {
+                var laufzeit = performance.now() - cursorEmpfangZeit;
+                var extrapoliert = cursorBasisMs + (laufzeit * cursorGeschwindigkeit);
+                if (!Number.isFinite(extrapoliert)) {
+                    extrapoliert = cursorBasisMs;
+                }
+
+                if (totalDauerMs <= 0) {
+                    return 0;
+                }
+
+                return ((extrapoliert % totalDauerMs) + totalDauerMs) % totalDauerMs;
+            }
+
+            function aktualisiereCursor() {
+                var breite = canvas.width;
+                var cursorMs = holeCursorZeitMs();
+                var xAbsolut = (cursorMs / Math.max(1, totalDauerMs)) * (breite - 1);
+                var xSichtbar = xAbsolut - gridScroller.scrollLeft;
+
+                cursor.style.height = canvas.height + "px";
+                cursor.style.transform = "translateX(" + (xSichtbar - 1) + "px)";
+            }
+
+            function sendeCursorPosition(zeitMs) {
+                if (!kanal) {
+                    return;
+                }
+
+                kanal.postMessage({
+                    type: "setCursorMs",
+                    timeMs: Number(zeitMs) || 0,
+                    activeIndex: fokusIndex
+                });
+            }
+
+            var SEITEN_ZOOM = 0.8;
+
+            // Ermittelt, ob getBoundingClientRect() bereits im gezoomten Raum liefert, und rechnet Pointer-Koordinaten in Canvas-Pixel um.
+            function clientZuCanvasLokal(clientX, clientY) {
+                var rect = canvas.getBoundingClientRect();
+                var layoutBreite = canvas.offsetWidth || canvas.width;
+                var rectIstGezoomt = layoutBreite > 0 && Math.abs((rect.width / layoutBreite) - 1) > Math.abs((rect.width / layoutBreite) - SEITEN_ZOOM);
+                if (rectIstGezoomt) {
+                    return { x: (clientX - rect.left) / SEITEN_ZOOM, y: (clientY - rect.top) / SEITEN_ZOOM };
+                }
+                return { x: (clientX / SEITEN_ZOOM) - rect.left, y: (clientY / SEITEN_ZOOM) - rect.top };
+            }
+
+            function setzeCursorPerClientX(clientX, syncMitHauptfenster) {
+                if (!canvas || !gridScroller) {
+                    return;
+                }
+
+                var lokalX = clientZuCanvasLokal(clientX, 0).x + gridScroller.scrollLeft;
+                var xAbsolut = clamp(lokalX, 0, Math.max(1, canvas.width - 1));
+                var zeitMs = (xAbsolut / Math.max(1, canvas.width - 1)) * totalDauerMs;
+
+                cursorBasisMs = clamp(zeitMs, 0, Math.max(0, totalDauerMs));
+                cursorEmpfangZeit = performance.now();
+                cursorGeschwindigkeit = 0;
+                aktualisiereCursor();
+
+                if (syncMitHauptfenster) {
+                    sendeCursorPosition(cursorBasisMs);
+                }
+            }
+
+            function renderKomplett() {
+                zeichneGitter();
+                zeichneEvents();
+                renderTaktRuler();
+                aktualisiereCursor();
+            }
+
+            function holeRasterSchrittMs() {
+                var beatMs = 60000 / 120;
+                return beatMs * holeQuantisierungSchrittBeats();
+            }
+
+            function holeQuantisierungSchrittBeats() {
+                if (quantisierungSelect && quantisierungSelect.selectedIndex >= 0) {
+                    var option = quantisierungSelect.options[quantisierungSelect.selectedIndex];
+                    var taktSchritt = Number(option.getAttribute("data-bars"));
+                    if (Number.isFinite(taktSchritt) && taktSchritt > 0) {
+                        return taktSchritt * Math.max(1, beatsPerBar);
+                    }
+
+                    var schrittBeats = Number(option.getAttribute("data-beats"));
+                    if (Number.isFinite(schrittBeats) && schrittBeats > 0) {
+                        return schrittBeats;
+                    }
+                }
+
+                return 1 / Math.max(1, subdivision);
+            }
+
+            function quantisiereZeit(zeitMs) {
+                var schritt = holeRasterSchrittMs();
+                if (!Number.isFinite(schritt) || schritt <= 0) {
+                    return Math.max(0, zeitMs || 0);
+                }
+                return Math.round(Math.max(0, zeitMs || 0) / schritt) * schritt;
+            }
+
+            function quantisiereDeltaZeit(deltaMs) {
+                var schritt = holeRasterSchrittMs();
+                if (!Number.isFinite(schritt) || schritt <= 0) {
+                    return Number(deltaMs) || 0;
+                }
+
+                return Math.round((Number(deltaMs) || 0) / schritt) * schritt;
+            }
+
+            function pointerZuRaster(clientX, clientY) {
+                var lokalPunkt = clientZuCanvasLokal(clientX, clientY);
+                var lokalX = lokalPunkt.x;
+                var lokalY = lokalPunkt.y;
+
+                var x = clamp(lokalX, 0, canvas.width - 1);
+                var y = clamp(lokalY, 0, canvas.height - 1);
+                var zeitMs = quantisiereZeit((x / Math.max(1, canvas.width - 1)) * totalDauerMs);
+                var row = clamp(Math.floor(y / rowHeight), 0, noten.length - 1);
+                var note = midiMax - row;
+
+                var result = {
+                    x: x,
+                    y: y,
+                    timeMs: clamp(zeitMs, 0, totalDauerMs),
+                    note: clamp(note, midiMin, midiMax)
+                };
+
+                letzterPointerRaster = { timeMs: result.timeMs, note: result.note };
+                return result;
+            }
+
+            function rasterAusCanvasPosition(canvasX, canvasY) {
+                var x = clamp(canvasX, 0, canvas.width - 1);
+                var y = clamp(canvasY, 0, canvas.height - 1);
+                var zeitMs = quantisiereZeit((x / Math.max(1, canvas.width - 1)) * totalDauerMs);
+                var row = clamp(Math.floor(y / rowHeight), 0, noten.length - 1);
+                var note = midiMax - row;
+
+                return {
+                    x: x,
+                    y: y,
+                    timeMs: clamp(zeitMs, 0, totalDauerMs),
+                    note: clamp(note, midiMin, midiMax)
+                };
+            }
+
+            function pointerZuCanvas(clientX, clientY) {
+                var lokalPunkt = clientZuCanvasLokal(clientX, clientY);
+                var lokalX = lokalPunkt.x;
+                var lokalY = lokalPunkt.y;
+
+                return {
+                    x: clamp(lokalX, 0, canvas.width - 1),
+                    y: clamp(lokalY, 0, canvas.height - 1)
+                };
+            }
+
+            function normalisiereRechteck(ax, ay, bx, by) {
+                var links = Math.min(ax, bx);
+                var rechts = Math.max(ax, bx);
+                var oben = Math.min(ay, by);
+                var unten = Math.max(ay, by);
+
+                return {
+                    left: links,
+                    top: oben,
+                    right: rechts,
+                    bottom: unten,
+                    width: Math.max(0, rechts - links),
+                    height: Math.max(0, unten - oben)
+                };
+            }
+
+            function punktInRechteck(x, y, rect) {
+                if (!rect) {
+                    return false;
+                }
+
+                return x >= rect.left && x <= rect.right && y >= rect.top && y <= rect.bottom;
+            }
+
+            function aktualisiereSelectionBox(rect) {
+                if (!selectionBox) {
+                    return;
+                }
+
+                selectionBox.style.display = "block";
+                selectionBox.style.left = String(rect.left) + "px";
+                selectionBox.style.top = String(rect.top) + "px";
+                selectionBox.style.width = String(rect.width) + "px";
+                selectionBox.style.height = String(rect.height) + "px";
+            }
+
+            function versteckeSelectionBox() {
+                if (!selectionBox) {
+                    return;
+                }
+
+                selectionBox.style.display = "none";
+            }
+
+            function versteckeResizeHint() {
+                if (!resizeHint) {
+                    return;
+                }
+
+                resizeHint.style.display = "none";
+                resizeHint.setAttribute("aria-hidden", "true");
+            }
+
+            function zeigeResizeHint(timeMs, note, durationMs) {
+                if (!resizeHint) {
+                    return;
+                }
+
+                var x = (clamp(Number(timeMs) || 0, 0, totalDauerMs) / Math.max(1, totalDauerMs)) * Math.max(1, canvas.width - 1);
+                var endeX = (clamp((Number(timeMs) || 0) + (Number(durationMs) || 0), 0, totalDauerMs) / Math.max(1, totalDauerMs)) * Math.max(1, canvas.width - 1);
+                var row = midiMax - clamp(Math.round(Number(note) || 60), midiMin, midiMax);
+                var y = row * rowHeight;
+                var rasterSchritt = Math.max(1, holeRasterSchrittMs());
+                var rasterSchritte = Math.max(1, Math.round((Number(durationMs) || rasterSchritt) / rasterSchritt));
+
+                resizeHint.textContent = String(rasterSchritte) + " Raster | " + String(Math.round(Math.max(1, Number(durationMs) || 0))) + " ms";
+                resizeHint.style.left = String(Math.round(endeX)) + "px";
+                resizeHint.style.top = String(Math.max(16, Math.round(y))) + "px";
+                resizeHint.style.display = "block";
+                resizeHint.setAttribute("aria-hidden", "false");
+            }
+
+            function setzePersistenteSelectionBox(rect) {
+                if (!rect) {
+                    letzteAuswahlRect = null;
+                    versteckeSelectionBox();
+                    return;
+                }
+
+                letzteAuswahlRect = {
+                    left: rect.left,
+                    top: rect.top,
+                    right: rect.right,
+                    bottom: rect.bottom,
+                    width: rect.width,
+                    height: rect.height
+                };
+                aktualisiereSelectionBox(letzteAuswahlRect);
+            }
+
+            function aktualisiereSelectionInfo() {
+                if (!selectionInfo) {
+                    return;
+                }
+
+                selectionInfo.textContent = "Auswahl: " + String(selektierteEventIds.size);
+            }
+
+            function istKontextMenueSichtbar() {
+                return Boolean(contextMenu && contextMenu.getAttribute("aria-hidden") === "false");
+            }
+
+            function versteckeKontextMenue() {
+                if (!contextMenu) {
+                    return;
+                }
+
+                contextMenu.style.display = "none";
+                contextMenu.setAttribute("aria-hidden", "true");
+            }
+
+            function aktualisiereKontextMenueButtons(trackIndex) {
+                var hatAuswahl = selektierteEventIds.size > 0;
+                var hatClipboard = Array.isArray(selectionClipboard) && selectionClipboard.length > 0;
+                var trackOk = Number.isFinite(trackIndex) && trackIndex >= 0 && trackIndex <= 3;
+
+                if (contextCopyButton) {
+                    contextCopyButton.disabled = !(trackOk && hatAuswahl);
+                }
+                if (contextPasteButton) {
+                    contextPasteButton.disabled = !(trackOk && hatClipboard);
+                }
+                if (contextDeleteButton) {
+                    contextDeleteButton.disabled = !(trackOk && hatAuswahl);
+                }
+                if (contextClearButton) {
+                    contextClearButton.disabled = !hatAuswahl;
+                }
+                if (contextVelocitySlider) {
+                    var selektiert = trackOk ? holeSelektierteEvents(trackIndex) : [];
+                    var aktivierbar = trackOk && selektiert.length > 0;
+                    contextVelocitySlider.disabled = !aktivierbar;
+                    if (aktivierbar) {
+                        var velocityWert = clamp(Math.round(Number(selektiert[0].velocity) || 96), 1, 127);
+                        contextVelocitySlider.value = String(velocityWert);
+                        if (contextVelocityWert) {
+                            contextVelocityWert.textContent = String(velocityWert);
+                        }
+                    } else if (contextVelocityWert) {
+                        contextVelocityWert.textContent = contextVelocitySlider.value;
+                    }
+                }
+            }
+
+            function positioniereKontextMenue(clientX, clientY) {
+                if (!contextMenu) {
+                    return;
+                }
+
+                contextMenu.style.display = "block";
+                contextMenu.setAttribute("aria-hidden", "false");
+
+                var rand = 8;
+                var menuBreite = contextMenu.offsetWidth || 190;
+                var menuHoehe = contextMenu.offsetHeight || 150;
+                var links = clamp((clientX / SEITEN_ZOOM) + 10, rand, Math.max(rand, (window.innerWidth / SEITEN_ZOOM) - menuBreite - rand));
+                var oben = clamp((clientY / SEITEN_ZOOM) + 8, rand, Math.max(rand, (window.innerHeight / SEITEN_ZOOM) - menuHoehe - rand));
+
+                contextMenu.style.left = String(Math.round(links)) + "px";
+                contextMenu.style.top = String(Math.round(oben)) + "px";
+            }
+
+            function zeigeKontextMenue(clientX, clientY) {
+                if (!aktiveTrackDaten) {
+                    return;
+                }
+
+                var pos = pointerZuRaster(clientX, clientY);
+                letzterPointerRaster = { timeMs: pos.timeMs, note: pos.note };
+                aktualisiereKontextMenueButtons(aktiveTrackDaten.index);
+                positioniereKontextMenue(clientX, clientY);
+            }
+
+            function initialisiereKontextMenue() {
+                if (!contextMenu) {
+                    return;
+                }
+
+                contextMenu.addEventListener("contextmenu", function (event) {
+                    event.preventDefault();
+                });
+
+                if (contextCopyButton) {
+                    contextCopyButton.addEventListener("click", function () {
+                        if (!aktiveTrackDaten) {
+                            return;
+                        }
+
+                        var kopiert = kopiereSelektierteEvents(aktiveTrackDaten.index);
+                        if (kopiert > 0 && transportInfo) {
+                            transportInfo.textContent = "Transport: " + String(kopiert) + " Event(s) kopiert";
+                        }
+                        versteckeKontextMenue();
+                    });
+                }
+
+                if (contextPasteButton) {
+                    contextPasteButton.addEventListener("click", function () {
+                        if (!aktiveTrackDaten) {
+                            return;
+                        }
+
+                        var eingefuegt = fuegeClipboardEin(aktiveTrackDaten.index);
+                        if (eingefuegt > 0 && transportInfo) {
+                            transportInfo.textContent = "Transport: " + String(eingefuegt) + " Event(s) eingefuegt";
+                        }
+                        versteckeKontextMenue();
+                    });
+                }
+
+                if (contextDeleteButton) {
+                    contextDeleteButton.addEventListener("click", function () {
+                        if (!aktiveTrackDaten) {
+                            return;
+                        }
+
+                        var geloescht = loescheSelektierteEvents(aktiveTrackDaten.index);
+                        if (geloescht > 0 && transportInfo) {
+                            transportInfo.textContent = "Transport: " + String(geloescht) + " Event(s) geloescht";
+                        }
+                        versteckeKontextMenue();
+                    });
+                }
+
+                if (contextClearButton) {
+                    contextClearButton.addEventListener("click", function () {
+                        selektierteEventIds = new Set();
+                        setzePersistenteSelectionBox(null);
+                        renderKomplett();
+                        aktualisiereSelectionInfo();
+                        versteckeKontextMenue();
+                    });
+                }
+
+                if (contextVelocitySlider) {
+                    contextVelocitySlider.addEventListener("input", function () {
+                        if (contextVelocityWert) {
+                            contextVelocityWert.textContent = contextVelocitySlider.value;
+                        }
+                        if (aktiveTrackDaten) {
+                            wendeVelocityAufAuswahlAn(aktiveTrackDaten.index, Number(contextVelocitySlider.value));
+                        }
+                    });
+                }
+            }
+
+            function rechteckUeberschneidetEvent(rect, eventRect) {
+                return !(eventRect.x2 < rect.left
+                    || eventRect.x1 > rect.right
+                    || eventRect.y2 < rect.top
+                    || eventRect.y1 > rect.bottom);
+            }
+
+            function aktualisiereAuswahlAusRechteck(rect, additiv, basisMenge) {
+                var neu = additiv && basisMenge instanceof Set
+                    ? new Set(basisMenge)
+                    : new Set();
+
+                for (var i = 0; i < sichtbareEventTreffer.length; i += 1) {
+                    var hit = sichtbareEventTreffer[i];
+                    if (!hit || !hit.eventId) {
+                        continue;
+                    }
+
+                    if (rechteckUeberschneidetEvent(rect, hit)) {
+                        neu.add(hit.eventId);
+                    }
+                }
+
+                selektierteEventIds = neu;
+                renderKomplett();
+                aktualisiereSelectionInfo();
+            }
+
+            function findeEventUnterPointer(clientX, clientY) {
+                var lokalPunkt = clientZuCanvasLokal(clientX, clientY);
+                var x = lokalPunkt.x;
+                var y = lokalPunkt.y;
+
+                for (var i = sichtbareEventTreffer.length - 1; i >= 0; i -= 1) {
+                    var hit = sichtbareEventTreffer[i];
+                    if (x >= hit.x1 && x <= hit.x2 && y >= hit.y1 && y <= hit.y2) {
+                        return hit;
+                    }
+                }
+
+                return null;
+            }
+
+            function istResizeTreffer(hit, canvasX) {
+                if (!hit || !Number.isFinite(canvasX)) {
+                    return false;
+                }
+
+                var zoneStart = Math.max(hit.x1, hit.x2 - resizeHitBreitePx);
+                return canvasX >= zoneStart && canvasX <= hit.x2;
+            }
+
+            function sendeEditorAdd(trackIndex, eventObj) {
+                if (!kanal || !eventObj) {
+                    return;
+                }
+
+                kanal.postMessage({
+                    type: "editorAddNoteEvent",
+                    trackIndex: trackIndex,
+                    eventId: eventObj.eventId,
+                    timeMs: eventObj.timeMs,
+                    note: eventObj.note,
+                    velocity: eventObj.velocity,
+                    durationMs: eventObj.durationMs
+                });
+            }
+
+            function sendeEditorMove(trackIndex, eventObj, oldTimeMs, oldNote) {
+                if (!kanal || !eventObj) {
+                    return;
+                }
+
+                kanal.postMessage({
+                    type: "editorMoveNoteEvent",
+                    trackIndex: trackIndex,
+                    eventId: eventObj.eventId,
+                    oldTimeMs: oldTimeMs,
+                    oldNote: oldNote,
+                    timeMs: eventObj.timeMs,
+                    note: eventObj.note,
+                    durationMs: eventObj.durationMs
+                });
+            }
+
+            function sendeEditorDelete(trackIndex, eventObj) {
+                if (!kanal || !eventObj) {
+                    return;
+                }
+
+                kanal.postMessage({
+                    type: "editorDeleteNoteEvent",
+                    trackIndex: trackIndex,
+                    eventId: eventObj.eventId,
+                    timeMs: eventObj.timeMs,
+                    note: eventObj.note
+                });
+            }
+
+            function sendeEditorVelocity(trackIndex, eventObj, velocity) {
+                if (!kanal || !eventObj) {
+                    return;
+                }
+
+                kanal.postMessage({
+                    type: "editorSetVelocity",
+                    trackIndex: trackIndex,
+                    eventId: eventObj.eventId,
+                    timeMs: eventObj.timeMs,
+                    note: eventObj.note,
+                    velocity: velocity
+                });
+            }
+
+            function wendeVelocityAufAuswahlAn(trackIndex, velocity) {
+                if (!Number.isFinite(trackIndex) || trackIndex < 0 || trackIndex > 3) {
+                    return;
+                }
+
+                var velocityWert = clamp(Math.round(Number(velocity) || 96), 1, 127);
+                var list = Array.isArray(eventCache[trackIndex]) ? eventCache[trackIndex].slice() : [];
+                var geaendert = false;
+
+                for (var i = 0; i < list.length; i += 1) {
+                    var ev = list[i];
+                    if (!ev || !ev.eventId || !selektierteEventIds.has(ev.eventId)) {
+                        continue;
+                    }
+
+                    list[i] = {
+                        eventId: ev.eventId,
+                        timeMs: ev.timeMs,
+                        note: ev.note,
+                        velocity: velocityWert,
+                        durationMs: ev.durationMs
+                    };
+                    geaendert = true;
+                    sendeEditorVelocity(trackIndex, list[i], velocityWert);
+                }
+
+                if (geaendert) {
+                    setzeLokaleEventListe(trackIndex, list);
+                }
+            }
+
+            function setzeOderAktualisiereLokalesEvent(trackIndex, eventObj) {
+                if (!Number.isFinite(trackIndex) || trackIndex < 0 || trackIndex > 3 || !eventObj) {
+                    return;
+                }
+
+                var list = Array.isArray(eventCache[trackIndex]) ? eventCache[trackIndex].slice() : [];
+                var gefunden = false;
+                for (var i = 0; i < list.length; i += 1) {
+                    if (list[i] && list[i].eventId === eventObj.eventId) {
+                        list[i] = {
+                            eventId: eventObj.eventId,
+                            timeMs: eventObj.timeMs,
+                            note: eventObj.note,
+                            velocity: eventObj.velocity,
+                            durationMs: eventObj.durationMs
+                        };
+                        gefunden = true;
+                        break;
+                    }
+                }
+
+                if (!gefunden) {
+                    list.push({
+                        eventId: eventObj.eventId,
+                        timeMs: eventObj.timeMs,
+                        note: eventObj.note,
+                        velocity: eventObj.velocity,
+                        durationMs: eventObj.durationMs
+                    });
+                }
+
+                list.sort(function (a, b) {
+                    return (Number(a.timeMs) || 0) - (Number(b.timeMs) || 0);
+                });
+
+                eventCache[trackIndex] = list;
+                if (aktiveTrackDaten && aktiveTrackDaten.index === trackIndex) {
+                    aktiveTrackDaten.noteEvents = list;
+                    renderKomplett();
+                    synchronisiereStatus(letzterSnapshot);
+                }
+            }
+
+            function setzeLokaleEventListe(trackIndex, eventListe) {
+                if (!Number.isFinite(trackIndex) || trackIndex < 0 || trackIndex > 3) {
+                    return;
+                }
+
+                var list = Array.isArray(eventListe) ? eventListe.slice() : [];
+                list.sort(function (a, b) {
+                    return (Number(a.timeMs) || 0) - (Number(b.timeMs) || 0);
+                });
+
+                eventCache[trackIndex] = list;
+                if (aktiveTrackDaten && aktiveTrackDaten.index === trackIndex) {
+                    aktiveTrackDaten.noteEvents = list;
+                    renderKomplett();
+                    synchronisiereStatus(letzterSnapshot);
+                }
+
+                aktualisiereSelectionInfo();
+            }
+
+            function holeSelektierteEvents(trackIndex) {
+                if (!Number.isFinite(trackIndex) || trackIndex < 0 || trackIndex > 3) {
+                    return [];
+                }
+
+                var list = Array.isArray(eventCache[trackIndex]) ? eventCache[trackIndex] : [];
+                var ergebnis = [];
+                for (var i = 0; i < list.length; i += 1) {
+                    var ev = list[i];
+                    if (ev && ev.eventId && selektierteEventIds.has(ev.eventId)) {
+                        ergebnis.push(ev);
+                    }
+                }
+
+                ergebnis.sort(function (a, b) {
+                    return (Number(a.timeMs) || 0) - (Number(b.timeMs) || 0);
+                });
+                return ergebnis;
+            }
+
+            function loescheSelektierteEvents(trackIndex) {
+                if (!Number.isFinite(trackIndex) || trackIndex < 0 || trackIndex > 3 || selektierteEventIds.size === 0) {
+                    return 0;
+                }
+
+                var list = Array.isArray(eventCache[trackIndex]) ? eventCache[trackIndex] : [];
+                var neu = [];
+                var geloeschte = [];
+
+                for (var i = 0; i < list.length; i += 1) {
+                    var ev = list[i];
+                    if (ev && ev.eventId && selektierteEventIds.has(ev.eventId)) {
+                        geloeschte.push(ev);
+                        continue;
+                    }
+                    neu.push(ev);
+                }
+
+                if (geloeschte.length === 0) {
+                    return 0;
+                }
+
+                setzeLokaleEventListe(trackIndex, neu);
+                for (var j = 0; j < geloeschte.length; j += 1) {
+                    sendeEditorDelete(trackIndex, geloeschte[j]);
+                }
+
+                selektierteEventIds = new Set();
+                setzePersistenteSelectionBox(null);
+                renderKomplett();
+                aktualisiereSelectionInfo();
+                return geloeschte.length;
+            }
+
+            function kopiereSelektierteEvents(trackIndex) {
+                var selected = holeSelektierteEvents(trackIndex);
+                if (selected.length === 0) {
+                    selectionClipboard = [];
+                    wartetAufPastePosition = false;
+                    return 0;
+                }
+
+                var minZeit = Number.POSITIVE_INFINITY;
+                for (var i = 0; i < selected.length; i += 1) {
+                    minZeit = Math.min(minZeit, Math.max(0, Number(selected[i].timeMs) || 0));
+                }
+
+                selectionClipboard = selected.map(function (ev) {
+                    return {
+                        relTimeMs: Math.max(0, (Number(ev.timeMs) || 0) - minZeit),
+                        note: clamp(Math.round(Number(ev.note) || 60), midiMin, midiMax),
+                        velocity: clamp(Number(ev.velocity) || 96, 1, 127),
+                        durationMs: Math.max(1, Number(ev.durationMs) || holeRasterSchrittMs())
+                    };
+                });
+
+                wartetAufPastePosition = true;
+
+                return selectionClipboard.length;
+            }
+
+            function fuegeClipboardEin(trackIndex) {
+                if (!Number.isFinite(trackIndex) || trackIndex < 0 || trackIndex > 3 || !Array.isArray(selectionClipboard) || selectionClipboard.length === 0) {
+                    return 0;
+                }
+
+                var basisZeit = quantisiereZeit(Number(letzterPointerRaster.timeMs) || holeCursorZeitMs());
+                var list = Array.isArray(eventCache[trackIndex]) ? eventCache[trackIndex].slice() : [];
+                var neueIds = new Set();
+
+                for (var i = 0; i < selectionClipboard.length; i += 1) {
+                    var eintrag = selectionClipboard[i];
+                    var neuesEvent = {
+                        eventId: "edit-" + String(Date.now()) + "-" + String(Math.floor(Math.random() * 1e6)) + "-" + String(i),
+                        timeMs: clamp(quantisiereZeit(basisZeit + (Number(eintrag.relTimeMs) || 0)), 0, totalDauerMs),
+                        note: clamp(Math.round(Number(eintrag.note) || 60), midiMin, midiMax),
+                        velocity: clamp(Number(eintrag.velocity) || 96, 1, 127),
+                        durationMs: Math.max(1, Number(eintrag.durationMs) || holeRasterSchrittMs())
+                    };
+
+                    list.push(neuesEvent);
+                    neueIds.add(neuesEvent.eventId);
+                    sendeEditorAdd(trackIndex, neuesEvent);
+                }
+
+                setzeLokaleEventListe(trackIndex, list);
+                selektierteEventIds = neueIds;
+                setzePersistenteSelectionBox(null);
+                renderKomplett();
+                aktualisiereSelectionInfo();
+                wartetAufPastePosition = false;
+                return neueIds.size;
+            }
+
+            function beginneGruppenDrag(clientX, clientY) {
+                if (!aktiveTrackDaten || selektierteEventIds.size === 0) {
+                    return false;
+                }
+
+                var list = Array.isArray(eventCache[aktiveTrackDaten.index]) ? eventCache[aktiveTrackDaten.index] : [];
+                var originals = [];
+                var minZeit = Number.POSITIVE_INFINITY;
+                var maxZeitPlusDauer = Number.NEGATIVE_INFINITY;
+                var minNote = Number.POSITIVE_INFINITY;
+                var maxNote = Number.NEGATIVE_INFINITY;
+
+                for (var i = 0; i < list.length; i += 1) {
+                    var ev = list[i];
+                    if (!ev || !ev.eventId || !selektierteEventIds.has(ev.eventId)) {
+                        continue;
+                    }
+
+                    var zeit = Math.max(0, Number(ev.timeMs) || 0);
+                    var note = clamp(Math.round(Number(ev.note) || 0), midiMin, midiMax);
+                    var dauer = Math.max(1, Number(ev.durationMs) || holeRasterSchrittMs());
+
+                    originals.push({
+                        eventId: ev.eventId,
+                        oldTimeMs: zeit,
+                        oldNote: note,
+                        velocity: clamp(Number(ev.velocity) || 96, 1, 127),
+                        durationMs: dauer
+                    });
+
+                    minZeit = Math.min(minZeit, zeit);
+                    maxZeitPlusDauer = Math.max(maxZeitPlusDauer, zeit + dauer);
+                    minNote = Math.min(minNote, note);
+                    maxNote = Math.max(maxNote, note);
+                }
+
+                if (originals.length === 0) {
+                    return false;
+                }
+
+                var start = pointerZuRaster(clientX, clientY);
+                dragStatus = {
+                    mode: "group",
+                    trackIndex: aktiveTrackDaten.index,
+                    startTimeMs: start.timeMs,
+                    startNote: start.note,
+                    originals: originals,
+                    minZeit: minZeit,
+                    maxZeitPlusDauer: maxZeitPlusDauer,
+                    minNote: minNote,
+                    maxNote: maxNote
+                };
+
+                return true;
+            }
+
+            function loescheLokalesEvent(trackIndex, eventId) {
+                if (!Number.isFinite(trackIndex) || trackIndex < 0 || trackIndex > 3 || typeof eventId !== "string" || eventId.length === 0) {
+                    return null;
+                }
+
+                var list = Array.isArray(eventCache[trackIndex]) ? eventCache[trackIndex].slice() : [];
+                var geloescht = null;
+                var gefiltert = [];
+
+                for (var i = 0; i < list.length; i += 1) {
+                    var ev = list[i];
+                    if (ev && ev.eventId === eventId) {
+                        geloescht = ev;
+                        continue;
+                    }
+                    gefiltert.push(ev);
+                }
+
+                eventCache[trackIndex] = gefiltert;
+                selektierteEventIds.delete(eventId);
+                if (aktiveTrackDaten && aktiveTrackDaten.index === trackIndex) {
+                    aktiveTrackDaten.noteEvents = gefiltert;
+                    renderKomplett();
+                    synchronisiereStatus(letzterSnapshot);
+                }
+
+                aktualisiereSelectionInfo();
+
+                return geloescht;
+            }
+
+            function beginneDrag(clientX, clientY, hitEvent) {
+                if (!hitEvent || !aktiveTrackDaten) {
+                    return;
+                }
+
+                var start = pointerZuRaster(clientX, clientY);
+                dragStatus = {
+                    mode: "single",
+                    trackIndex: aktiveTrackDaten.index,
+                    eventId: hitEvent.eventId,
+                    oldTimeMs: Number(hitEvent.timeMs) || 0,
+                    oldNote: Number(hitEvent.note) || 60,
+                    velocity: Number(hitEvent.velocity) || 96,
+                    durationMs: Math.max(1, Number(hitEvent.durationMs) || holeRasterSchrittMs()),
+                    deltaZeitMs: start.timeMs - (Number(hitEvent.timeMs) || 0),
+                    deltaNote: start.note - (Number(hitEvent.note) || 60)
+                };
+            }
+
+            function beginneResize(clientX, clientY, hitEvent) {
+                if (!hitEvent || !aktiveTrackDaten) {
+                    return;
+                }
+
+                var start = pointerZuRaster(clientX, clientY);
+                resizeStatus = {
+                    trackIndex: aktiveTrackDaten.index,
+                    eventId: hitEvent.eventId,
+                    oldTimeMs: Number(hitEvent.timeMs) || 0,
+                    oldNote: Number(hitEvent.note) || 60,
+                    oldDurationMs: Math.max(1, Number(hitEvent.durationMs) || holeRasterSchrittMs()),
+                    velocity: Number(hitEvent.velocity) || 96,
+                    startTimeMs: Number(hitEvent.timeMs) || 0,
+                    startDurationMs: Math.max(1, Number(hitEvent.durationMs) || holeRasterSchrittMs()),
+                    startPointerTimeMs: start.timeMs
+                };
+
+                zeigeResizeHint(resizeStatus.startTimeMs, resizeStatus.oldNote, resizeStatus.startDurationMs);
+            }
+
+            function aktualisiereDrag(clientX, clientY) {
+                if (!dragStatus || !aktiveTrackDaten) {
+                    return;
+                }
+
+                if (dragStatus.mode === "group") {
+                    var posGruppe = pointerZuRaster(clientX, clientY);
+                    // Frühestes Event rastet auf dem Raster ein, auch wenn die Auswahl vorher neben dem Raster lag.
+                    var deltaZeit = quantisiereZeit(dragStatus.minZeit + (posGruppe.timeMs - dragStatus.startTimeMs)) - dragStatus.minZeit;
+                    var deltaNote = Math.round(posGruppe.note - dragStatus.startNote);
+
+                    var minDeltaZeit = -Math.max(0, dragStatus.minZeit);
+                    var maxDeltaZeit = Math.max(0, totalDauerMs - dragStatus.maxZeitPlusDauer);
+                    deltaZeit = clamp(deltaZeit, minDeltaZeit, maxDeltaZeit);
+
+                    var minDeltaNote = midiMin - dragStatus.minNote;
+                    var maxDeltaNote = midiMax - dragStatus.maxNote;
+                    deltaNote = clamp(deltaNote, minDeltaNote, maxDeltaNote);
+
+                    var basisListe = Array.isArray(eventCache[dragStatus.trackIndex]) ? eventCache[dragStatus.trackIndex] : [];
+                    var originalMap = new Map();
+                    for (var i = 0; i < dragStatus.originals.length; i += 1) {
+                        var org = dragStatus.originals[i];
+                        originalMap.set(org.eventId, org);
+                    }
+
+                    var aktualisiert = [];
+                    for (var j = 0; j < basisListe.length; j += 1) {
+                        var ev = basisListe[j];
+                        if (!ev || !ev.eventId || !originalMap.has(ev.eventId)) {
+                            aktualisiert.push(ev);
+                            continue;
+                        }
+
+                        var orgEv = originalMap.get(ev.eventId);
+                        aktualisiert.push({
+                            eventId: orgEv.eventId,
+                            timeMs: clamp(orgEv.oldTimeMs + deltaZeit, 0, totalDauerMs),
+                            note: clamp(orgEv.oldNote + deltaNote, midiMin, midiMax),
+                            velocity: orgEv.velocity,
+                            durationMs: orgEv.durationMs
+                        });
+                    }
+
+                    setzeLokaleEventListe(dragStatus.trackIndex, aktualisiert);
+                    return;
+                }
+
+                var pos = pointerZuRaster(clientX, clientY);
+                var neueZeit = quantisiereZeit(pos.timeMs - dragStatus.deltaZeitMs);
+                var neueNote = clamp(Math.round(pos.note - dragStatus.deltaNote), midiMin, midiMax);
+
+                var updateEvent = {
+                    eventId: dragStatus.eventId,
+                    timeMs: clamp(neueZeit, 0, totalDauerMs),
+                    note: neueNote,
+                    velocity: dragStatus.velocity,
+                    durationMs: dragStatus.durationMs
+                };
+
+                setzeOderAktualisiereLokalesEvent(dragStatus.trackIndex, updateEvent);
+            }
+
+            function aktualisiereResize(clientX, clientY) {
+                if (!resizeStatus || !aktiveTrackDaten) {
+                    return;
+                }
+
+                var pos = pointerZuRaster(clientX, clientY);
+                var minDauer = Math.max(1, holeRasterSchrittMs());
+                var neueDauer = quantisiereZeit(pos.timeMs) - resizeStatus.startTimeMs;
+                neueDauer = clamp(neueDauer, minDauer, Math.max(minDauer, totalDauerMs - resizeStatus.startTimeMs));
+
+                var updateEvent = {
+                    eventId: resizeStatus.eventId,
+                    timeMs: resizeStatus.startTimeMs,
+                    note: resizeStatus.oldNote,
+                    velocity: resizeStatus.velocity,
+                    durationMs: neueDauer
+                };
+
+                setzeOderAktualisiereLokalesEvent(resizeStatus.trackIndex, updateEvent);
+                zeigeResizeHint(updateEvent.timeMs, updateEvent.note, updateEvent.durationMs);
+            }
+
+            function endeDrag() {
+                if (!dragStatus || !aktiveTrackDaten) {
+                    dragStatus = null;
+                    return;
+                }
+
+                if (dragStatus.mode === "group") {
+                    var listGruppe = Array.isArray(eventCache[dragStatus.trackIndex]) ? eventCache[dragStatus.trackIndex] : [];
+                    var neuMap = new Map();
+                    for (var i = 0; i < listGruppe.length; i += 1) {
+                        var ev = listGruppe[i];
+                        if (ev && ev.eventId) {
+                            neuMap.set(ev.eventId, ev);
+                        }
+                    }
+
+                    for (var j = 0; j < dragStatus.originals.length; j += 1) {
+                        var org = dragStatus.originals[j];
+                        var neu = neuMap.get(org.eventId);
+                        if (!neu) {
+                            continue;
+                        }
+
+                        if ((Number(neu.timeMs) || 0) !== org.oldTimeMs || (Number(neu.note) || 0) !== org.oldNote) {
+                            sendeEditorMove(
+                                dragStatus.trackIndex,
+                                neu,
+                                org.oldTimeMs,
+                                org.oldNote
+                            );
+                        }
+                    }
+
+                    dragStatus = null;
+                    return;
+                }
+
+                var list = Array.isArray(eventCache[dragStatus.trackIndex]) ? eventCache[dragStatus.trackIndex] : [];
+                var neu = null;
+                for (var i = 0; i < list.length; i += 1) {
+                    if (list[i] && list[i].eventId === dragStatus.eventId) {
+                        neu = list[i];
+                        break;
+                    }
+                }
+
+                if (neu) {
+                    sendeEditorMove(
+                        dragStatus.trackIndex,
+                        neu,
+                        dragStatus.oldTimeMs,
+                        dragStatus.oldNote
+                    );
+                }
+
+                dragStatus = null;
+            }
+
+            function endeResize() {
+                if (!resizeStatus || !aktiveTrackDaten) {
+                    resizeStatus = null;
+                    return;
+                }
+
+                var list = Array.isArray(eventCache[resizeStatus.trackIndex]) ? eventCache[resizeStatus.trackIndex] : [];
+                var neu = null;
+                for (var i = 0; i < list.length; i += 1) {
+                    if (list[i] && list[i].eventId === resizeStatus.eventId) {
+                        neu = list[i];
+                        break;
+                    }
+                }
+
+                if (neu) {
+                    var neueDauer = Math.max(1, Number(neu.durationMs) || 0);
+                    if (Math.abs(neueDauer - resizeStatus.oldDurationMs) > 0.0001) {
+                        sendeEditorMove(
+                            resizeStatus.trackIndex,
+                            neu,
+                            resizeStatus.oldTimeMs,
+                            resizeStatus.oldNote
+                        );
+                    }
+                }
+
+                versteckeResizeHint();
+                resizeStatus = null;
+            }
+
+            function quantisiereEventsAufRaster() {
+                if (!aktiveTrackDaten) {
+                    return;
+                }
+
+                var trackIndex = aktiveTrackDaten.index;
+                var list = Array.isArray(eventCache[trackIndex]) ? eventCache[trackIndex] : [];
+                var nurAuswahl = selektierteEventIds.size > 0;
+                var aenderungen = [];
+                var neueListe = [];
+
+                for (var i = 0; i < list.length; i += 1) {
+                    var ev = list[i];
+                    if (!ev || !ev.eventId || (nurAuswahl && !selektierteEventIds.has(ev.eventId))) {
+                        neueListe.push(ev);
+                        continue;
+                    }
+
+                    var altZeit = Number(ev.timeMs) || 0;
+                    var altDauer = Math.max(1, Number(ev.durationMs) || holeRasterSchrittMs());
+                    var neueZeit = clamp(quantisiereZeit(altZeit), 0, totalDauerMs);
+                    var neueDauer = Math.max(holeRasterSchrittMs(), quantisiereZeit(altZeit + altDauer) - neueZeit);
+                    if (Math.abs(neueZeit - altZeit) > 0.0001 || Math.abs(neueDauer - altDauer) > 0.0001) {
+                        aenderungen.push({ eventId: ev.eventId, oldTimeMs: altZeit, note: ev.note, timeMs: neueZeit, durationMs: neueDauer });
+                    }
+                    neueListe.push({
+                        eventId: ev.eventId,
+                        timeMs: neueZeit,
+                        note: ev.note,
+                        velocity: ev.velocity,
+                        durationMs: neueDauer
+                    });
+                }
+
+                if (aenderungen.length === 0) {
+                    return;
+                }
+
+                setzeLokaleEventListe(trackIndex, neueListe);
+                if (kanal) {
+                    kanal.postMessage({ type: "editorQuantizeNoteEvents", trackIndex: trackIndex, events: aenderungen });
+                }
+            }
+
+            function initialisiereEditorInteraktion() {
+                var quantisierenButton = document.getElementById("editorQuantisierenButton");
+                if (quantisierenButton) {
+                    quantisierenButton.addEventListener("click", quantisiereEventsAufRaster);
+                }
+
+                if (editorGridLockButton) {
+                    editorGridLockButton.addEventListener("click", function () {
+                        rasterFixiert = !rasterFixiert;
+                        editorGridLockButton.setAttribute("aria-pressed", String(rasterFixiert));
+                        editorGridLockButton.textContent = rasterFixiert ? "Raster: fixiert" : "Raster: frei";
+                        editorGridLockButton.title = rasterFixiert
+                            ? "Raster loesen und Events bearbeiten"
+                            : "Raster fixieren und Events auswaehlen";
+                        canvas.style.cursor = rasterFixiert ? "crosshair" : "";
+                    });
+                }
+
+                canvas.addEventListener("contextmenu", function (event) {
+                    if (!aktiveTrackDaten) {
+                        return;
+                    }
+
+                    event.preventDefault();
+                    var hit = findeEventUnterPointer(event.clientX, event.clientY);
+                    if (hit && hit.eventId && !selektierteEventIds.has(hit.eventId)) {
+                        selektierteEventIds = new Set([hit.eventId]);
+                        setzePersistenteSelectionBox(null);
+                        renderKomplett();
+                        aktualisiereSelectionInfo();
+                    }
+
+                    zeigeKontextMenue(event.clientX, event.clientY);
+                });
+
+                canvas.addEventListener("dblclick", function (event) {
+                    if (!aktiveTrackDaten || rasterFixiert) {
+                        return;
+                    }
+
+                    event.preventDefault();
+                    var hit = findeEventUnterPointer(event.clientX, event.clientY);
+                    if (!hit || !hit.eventId) {
+                        return;
+                    }
+
+                    var geloescht = loescheLokalesEvent(aktiveTrackDaten.index, hit.eventId);
+                    if (geloescht) {
+                        sendeEditorDelete(aktiveTrackDaten.index, geloescht);
+                    }
+                });
+
+                canvas.addEventListener("mousedown", function (event) {
+                    if (event.button !== 0 || !aktiveTrackDaten) {
+                        return;
+                    }
+
+                    // Erster Klick bei offenem Kontextmenue soll dieses nur schliessen,
+                    // ohne zusaetzlich ein neues Event auf dem Grid anzulegen.
+                    if (istKontextMenueSichtbar()) {
+                        versteckeKontextMenue();
+                        event.preventDefault();
+                        return;
+                    }
+
+                    event.preventDefault();
+                    var punkt = pointerZuCanvas(event.clientX, event.clientY);
+                    var hit = findeEventUnterPointer(event.clientX, event.clientY);
+
+                    if (rasterFixiert) {
+                        auswahlStatus = {
+                            mode: "pending",
+                            trackIndex: aktiveTrackDaten.index,
+                            startX: punkt.x,
+                            startY: punkt.y,
+                            lastX: punkt.x,
+                            lastY: punkt.y,
+                            additiv: Boolean(event.shiftKey),
+                            basisSelektion: new Set(selektierteEventIds),
+                            selectionOnly: true,
+                            hitEventId: hit && hit.eventId ? hit.eventId : null
+                        };
+                        return;
+                    }
+
+                    var istResize = hit ? istResizeTreffer(hit, punkt.x) : false;
+
+                    // Klick innerhalb eines bestehenden Auswahlrahmens soll Gruppen-Drag erlauben,
+                    // auch wenn gerade kein Eventpixel direkt getroffen wurde.
+                    if (!hit && selektierteEventIds.size > 0 && punktInRechteck(punkt.x, punkt.y, letzteAuswahlRect)) {
+                        if (beginneGruppenDrag(event.clientX, event.clientY)) {
+                            return;
+                        }
+                    }
+
+                    if (hit) {
+                        if (istResize) {
+                            if (!event.shiftKey && (!hit.eventId || !selektierteEventIds.has(hit.eventId))) {
+                                setzePersistenteSelectionBox(null);
+                            }
+                            if (!hit.eventId || !selektierteEventIds.has(hit.eventId)) {
+                                selektierteEventIds = hit.eventId ? new Set([hit.eventId]) : new Set();
+                                renderKomplett();
+                                aktualisiereSelectionInfo();
+                            }
+                            beginneResize(event.clientX, event.clientY, hit);
+                            canvas.style.cursor = "ew-resize";
+                            return;
+                        }
+
+                        var hitIstSelektiert = Boolean(hit.eventId && selektierteEventIds.has(hit.eventId));
+                        if (hitIstSelektiert && selektierteEventIds.size > 0) {
+                            if (beginneGruppenDrag(event.clientX, event.clientY)) {
+                                return;
+                            }
+                        }
+
+                        if (!event.shiftKey && !hitIstSelektiert) {
+                            setzePersistenteSelectionBox(null);
+                        }
+                        if (!hit.eventId || !selektierteEventIds.has(hit.eventId)) {
+                            selektierteEventIds = hit.eventId ? new Set([hit.eventId]) : new Set();
+                            renderKomplett();
+                            aktualisiereSelectionInfo();
+                        }
+                        beginneDrag(event.clientX, event.clientY, hit);
+                        return;
+                    }
+
+                    auswahlStatus = {
+                        mode: "pending",
+                        trackIndex: aktiveTrackDaten.index,
+                        startX: punkt.x,
+                        startY: punkt.y,
+                        lastX: punkt.x,
+                        lastY: punkt.y,
+                        additiv: Boolean(event.shiftKey),
+                        basisSelektion: new Set(selektierteEventIds)
+                    };
+
+                    // Bestehende Auswahl erst dann verwerfen, wenn aus pending wirklich
+                    // eine neue Auswahl/Einfuegeaktion geworden ist.
+                });
+
+                window.addEventListener("mousemove", function (event) {
+                    if (dragStatus || resizeStatus || auswahlStatus) {
+                        zeigeNotenHoverHinweis(event.clientX, event.clientY);
+                    }
+
+                    if ((event.buttons & 1) !== 1) {
+                        return;
+                    }
+
+                    if (resizeStatus) {
+                        event.preventDefault();
+                        aktualisiereResize(event.clientX, event.clientY);
+                        return;
+                    }
+
+                    if (dragStatus) {
+                        event.preventDefault();
+                        aktualisiereDrag(event.clientX, event.clientY);
+                        return;
+                    }
+
+                    if (!auswahlStatus) {
+                        return;
+                    }
+
+                    var punkt = pointerZuCanvas(event.clientX, event.clientY);
+                    auswahlStatus.lastX = punkt.x;
+                    auswahlStatus.lastY = punkt.y;
+                    var dx = punkt.x - auswahlStatus.startX;
+                    var dy = punkt.y - auswahlStatus.startY;
+                    var distanz = Math.sqrt((dx * dx) + (dy * dy));
+
+                    if (auswahlStatus.mode === "pending" && distanz >= 5) {
+                        auswahlStatus.mode = "selecting";
+                    }
+
+                    if (auswahlStatus.mode === "selecting") {
+                        event.preventDefault();
+                        var rect = normalisiereRechteck(
+                            auswahlStatus.startX,
+                            auswahlStatus.startY,
+                            punkt.x,
+                            punkt.y
+                        );
+                        aktualisiereSelectionBox(rect);
+                        aktualisiereAuswahlAusRechteck(rect, auswahlStatus.additiv, auswahlStatus.basisSelektion);
+                    }
+                });
+
+                window.addEventListener("mouseup", function (event) {
+                    versteckeNotenHoverHinweis();
+
+                    if (resizeStatus) {
+                        endeResize();
+                        canvas.style.cursor = "";
+                        return;
+                    }
+
+                    if (dragStatus) {
+                        endeDrag();
+                        return;
+                    }
+
+                    if (!auswahlStatus || !aktiveTrackDaten) {
+                        return;
+                    }
+
+                    if (auswahlStatus.mode === "pending") {
+                        if (auswahlStatus.selectionOnly) {
+                            var neueAuswahl = auswahlStatus.additiv
+                                ? new Set(auswahlStatus.basisSelektion)
+                                : new Set();
+                            if (auswahlStatus.hitEventId) {
+                                if (auswahlStatus.additiv && neueAuswahl.has(auswahlStatus.hitEventId)) {
+                                    neueAuswahl.delete(auswahlStatus.hitEventId);
+                                } else {
+                                    neueAuswahl.add(auswahlStatus.hitEventId);
+                                }
+                            }
+                            selektierteEventIds = neueAuswahl;
+                            setzePersistenteSelectionBox(null);
+                            renderKomplett();
+                            aktualisiereSelectionInfo();
+                            auswahlStatus = null;
+                            return;
+                        }
+
+                        setzePersistenteSelectionBox(null);
+                        var pos = rasterAusCanvasPosition(auswahlStatus.startX, auswahlStatus.startY);
+                        letzterPointerRaster = { timeMs: pos.timeMs, note: pos.note };
+
+                        if (wartetAufPastePosition && Array.isArray(selectionClipboard) && selectionClipboard.length > 0) {
+                            selektierteEventIds = new Set();
+                            renderKomplett();
+                            aktualisiereSelectionInfo();
+                            auswahlStatus = null;
+                            return;
+                        }
+
+                        selektierteEventIds = new Set();
+                        var neuesEvent = {
+                            eventId: "edit-" + String(Date.now()) + "-" + String(Math.floor(Math.random() * 1e6)),
+                            timeMs: pos.timeMs,
+                            note: pos.note,
+                            velocity: 100,
+                            durationMs: Math.max(1, holeRasterSchrittMs())
+                        };
+
+                        setzeOderAktualisiereLokalesEvent(aktiveTrackDaten.index, neuesEvent);
+                        selektierteEventIds = new Set([neuesEvent.eventId]);
+                        renderKomplett();
+                        aktualisiereSelectionInfo();
+                        sendeEditorAdd(aktiveTrackDaten.index, neuesEvent);
+                    }
+
+                    if (auswahlStatus.mode === "selecting") {
+                        var ende = (event && Number.isFinite(event.clientX) && Number.isFinite(event.clientY))
+                            ? pointerZuCanvas(event.clientX, event.clientY)
+                            : { x: auswahlStatus.lastX, y: auswahlStatus.lastY };
+                        var finalRect = normalisiereRechteck(
+                            auswahlStatus.startX,
+                            auswahlStatus.startY,
+                            ende.x,
+                            ende.y
+                        );
+                        aktualisiereAuswahlAusRechteck(finalRect, auswahlStatus.additiv, auswahlStatus.basisSelektion);
+                        setzePersistenteSelectionBox(finalRect);
+                    }
+
+                    auswahlStatus = null;
+                });
+
+                canvas.addEventListener("mousemove", function (event) {
+                    zeigeNotenHoverHinweis(event.clientX, event.clientY);
+
+                    if (dragStatus || resizeStatus || auswahlStatus || !aktiveTrackDaten) {
+                        return;
+                    }
+
+                    if (rasterFixiert) {
+                        canvas.style.cursor = "crosshair";
+                        return;
+                    }
+
+                    var punkt = pointerZuCanvas(event.clientX, event.clientY);
+                    var hit = findeEventUnterPointer(event.clientX, event.clientY);
+
+                    if (hit && istResizeTreffer(hit, punkt.x)) {
+                        canvas.style.cursor = "ew-resize";
+                        return;
+                    }
+
+                    if (hit) {
+                        canvas.style.cursor = "move";
+                        return;
+                    }
+
+                    canvas.style.cursor = "";
+                });
+
+                canvas.addEventListener("mouseleave", function () {
+                    if (!dragStatus && !resizeStatus && !auswahlStatus) {
+                        versteckeNotenHoverHinweis();
+                    }
+
+                    if (!dragStatus && !resizeStatus && !auswahlStatus) {
+                        canvas.style.cursor = rasterFixiert ? "crosshair" : "";
+                        versteckeResizeHint();
+                    }
+                });
+
+                window.addEventListener("mousedown", function (event) {
+                    if (!istKontextMenueSichtbar()) {
+                        return;
+                    }
+
+                    if (contextMenu && contextMenu.contains(event.target)) {
+                        return;
+                    }
+
+                    versteckeKontextMenue();
+                }, { passive: true });
+
+                gridScroller.addEventListener("scroll", function () {
+                    if (istKontextMenueSichtbar()) {
+                        versteckeKontextMenue();
+                    }
+                }, { passive: true });
+
+                window.addEventListener("keydown", function (event) {
+                    if (event.key === "Escape" && istKontextMenueSichtbar()) {
+                        versteckeKontextMenue();
+                        event.preventDefault();
+                        return;
+                    }
+
+                    if (!aktiveTrackDaten) {
+                        return;
+                    }
+
+                    var ziel = event.target;
+                    var tag = ziel && ziel.tagName ? String(ziel.tagName).toUpperCase() : "";
+                    var istEingabe = Boolean(ziel && (
+                        tag === "INPUT"
+                        || tag === "TEXTAREA"
+                        || tag === "SELECT"
+                        || ziel.isContentEditable
+                    ));
+
+                    if (istEingabe) {
+                        return;
+                    }
+
+                    if (event.code === "Space" || event.key === " " || event.key === "Spacebar") {
+                        sendeTransportBefehl("alleStartStop", transportLaeuft ? "Transport: Stop..." : "Transport: Start...");
+                        event.preventDefault();
+                        return;
+                    }
+
+                    var ctrlMeta = Boolean(event.ctrlKey || event.metaKey);
+                    var taste = String(event.key || "").toLowerCase();
+
+                    if (ctrlMeta && taste === "c") {
+                        var kopiert = kopiereSelektierteEvents(aktiveTrackDaten.index);
+                        if (kopiert > 0 && transportInfo) {
+                            transportInfo.textContent = "Transport: " + String(kopiert) + " Event(s) kopiert";
+                        }
+                        event.preventDefault();
+                        return;
+                    }
+
+                    if (ctrlMeta && taste === "v") {
+                        var eingefuegt = fuegeClipboardEin(aktiveTrackDaten.index);
+                        if (eingefuegt > 0 && transportInfo) {
+                            transportInfo.textContent = "Transport: " + String(eingefuegt) + " Event(s) eingefuegt";
+                        }
+                        event.preventDefault();
+                        return;
+                    }
+
+                    if (ctrlMeta && taste === "z") {
+                        if (kanal) {
+                            kanal.postMessage({
+                                type: event.shiftKey ? "editorRedo" : "editorUndo"
+                            });
+                            if (transportInfo) {
+                                transportInfo.textContent = event.shiftKey
+                                    ? "Transport: Redo angefordert"
+                                    : "Transport: Undo angefordert";
+                            }
+                        }
+                        event.preventDefault();
+                        return;
+                    }
+
+                    if (ctrlMeta && taste === "y") {
+                        if (kanal) {
+                            kanal.postMessage({ type: "editorRedo" });
+                            if (transportInfo) {
+                                transportInfo.textContent = "Transport: Redo angefordert";
+                            }
+                        }
+                        event.preventDefault();
+                        return;
+                    }
+
+                    if (!ctrlMeta && (event.key === "Delete" || event.key === "Backspace")) {
+                        var geloescht = loescheSelektierteEvents(aktiveTrackDaten.index);
+                        if (geloescht > 0 && transportInfo) {
+                            transportInfo.textContent = "Transport: " + String(geloescht) + " Event(s) geloescht";
+                        }
+                        event.preventDefault();
+                    }
+                });
+            }
+
+            function synchronisiereStatus(snapshot) {
+                var spurText = "MIDI Spur " + String(fokusIndex + 1);
+                spurInfo.textContent = "Spur: " + spurText;
+
+                var sekunden = (totalDauerMs / 1000).toFixed(2);
+                zeitInfo.textContent = "Zeitbasis: " + sekunden + " s";
+
+                var events = aktiveTrackDaten && Array.isArray(aktiveTrackDaten.noteEvents)
+                    ? aktiveTrackDaten.noteEvents.length
+                    : 0;
+                eventInfo.textContent = "Events: " + String(events);
+
+                var zeitpunkt = snapshot && Number.isFinite(snapshot.timestamp)
+                    ? new Date(snapshot.timestamp).toLocaleTimeString()
+                    : "-";
+                syncInfo.textContent = "Sync: aktiv (" + zeitpunkt + ")";
+
+                var tracks = snapshot && Array.isArray(snapshot.tracks) ? snapshot.tracks : [];
+                transportLaeuft = tracks.some(function (t) {
+                    return Boolean(t && (t.isPlaying || t.isRecording));
+                });
+
+                if (transportStartStopButton) {
+                    transportStartStopButton.textContent = transportLaeuft ? "Stop" : "Start";
+                }
+
+                if (transportInfo) {
+                    transportInfo.textContent = transportLaeuft ? "Transport: laeuft" : "Transport: bereit";
+                }
+            }
+
+            function formatiereWiederholungsPosition(schritt) {
+                var proSchlag = Math.max(1, wiederholungSchritteProSchlag);
+                var proTakt = Math.max(1, beatsPerBar) * proSchlag;
+                var takt = Math.floor(schritt / proTakt) + 1;
+                var schlag = Math.floor((schritt % proTakt) / proSchlag) + 1;
+                return String(takt) + "." + String(schlag) + "." + String(schritt % proSchlag);
+            }
+
+            function aktualisiereEditorWiederholung(snapshot) {
+                if (!snapshot || !editorWiederholungAktiv || !editorWiederholungStart || !editorWiederholungEnde) {
+                    return;
+                }
+                if (editorWiederholungZuletztGeaendert > 0
+                    && performance.now() - editorWiederholungZuletztGeaendert < 250) {
+                    return;
+                }
+
+                if (Number.isFinite(snapshot.repeatMaxStep)) {
+                    wiederholungMaxSchritt = Math.max(1, Math.round(snapshot.repeatMaxStep));
+                }
+                if (Number.isFinite(snapshot.repeatStepsPerBeat)) {
+                    wiederholungSchritteProSchlag = Math.max(1, Math.round(snapshot.repeatStepsPerBeat));
+                }
+
+                var start = Math.max(0, Math.min(wiederholungMaxSchritt, Math.round(Number(snapshot.repeatStartStep) || 0)));
+                var ende = Math.max(0, Math.min(wiederholungMaxSchritt, Math.round(Number(snapshot.repeatEndStep) || 0)));
+                if (ende <= start) {
+                    ende = Math.min(wiederholungMaxSchritt, start + 1);
+                    start = Math.min(start, ende - 1);
+                }
+
+                editorWiederholungStart.max = String(wiederholungMaxSchritt);
+                editorWiederholungEnde.max = String(wiederholungMaxSchritt);
+                editorWiederholungEnde.min = "1";
+                editorWiederholungAktiv.checked = Boolean(snapshot.repeatEnabled);
+                editorWiederholungStart.value = String(start);
+                editorWiederholungEnde.value = String(ende);
+                editorWiederholungStartWert.value = formatiereWiederholungsPosition(start);
+                editorWiederholungEndeWert.value = formatiereWiederholungsPosition(ende);
+            }
+
+            function sendeEditorWiederholung(geaendert) {
+                if (!kanal || !editorWiederholungAktiv || !editorWiederholungStart || !editorWiederholungEnde) {
+                    return;
+                }
+
+                var start = Math.max(0, Math.min(wiederholungMaxSchritt, Math.round(Number(editorWiederholungStart.value) || 0)));
+                var ende = Math.max(0, Math.min(wiederholungMaxSchritt, Math.round(Number(editorWiederholungEnde.value) || 0)));
+                if (geaendert === "start" && start >= ende) {
+                    ende = Math.min(wiederholungMaxSchritt, start + 1);
+                    start = Math.min(start, ende - 1);
+                } else if (geaendert === "ende" && ende <= start) {
+                    start = Math.max(0, ende - 1);
+                    ende = Math.max(ende, start + 1);
+                }
+
+                editorWiederholungStart.value = String(start);
+                editorWiederholungEnde.value = String(ende);
+                editorWiederholungStartWert.value = formatiereWiederholungsPosition(start);
+                editorWiederholungEndeWert.value = formatiereWiederholungsPosition(ende);
+                editorWiederholungZuletztGeaendert = performance.now();
+                kanal.postMessage({
+                    type: "setGlobalRepeat",
+                    enabled: editorWiederholungAktiv.checked,
+                    startStep: start,
+                    endStep: ende
+                });
+            }
+
+            function initialisiereEditorWiederholung() {
+                if (!editorWiederholungAktiv || !editorWiederholungStart || !editorWiederholungEnde) {
+                    return;
+                }
+
+                editorWiederholungAktiv.addEventListener("change", function () {
+                    sendeEditorWiederholung();
+                });
+                editorWiederholungStart.addEventListener("input", function () {
+                    sendeEditorWiederholung("start");
+                });
+                editorWiederholungEnde.addEventListener("input", function () {
+                    sendeEditorWiederholung("ende");
+                });
+                var wiederholungFeld = document.querySelector(".editor-wiederholung");
+                if (wiederholungFeld) {
+                    wiederholungFeld.addEventListener("wheel", function (event) {
+                        var ziel = event.target && typeof event.target.closest === "function"
+                            ? event.target.closest("label[for='editorWiederholungStart'], label[for='editorWiederholungEnde']")
+                            : null;
+                        if (!ziel) {
+                            return;
+                        }
+
+                        var regler = ziel.htmlFor === "editorWiederholungStart"
+                            ? editorWiederholungStart
+                            : editorWiederholungEnde;
+                        event.preventDefault();
+
+                        if (event.deltaY === 0) {
+                            return;
+                        }
+
+                        var schritt = Math.max(1, Number(regler.step) || 1);
+                        var richtung = event.deltaY < 0 ? 1 : -1;
+                        var min = Number(regler.min) || 0;
+                        var max = Number(regler.max) || wiederholungMaxSchritt;
+                        var wert = Math.max(min, Math.min(max, Number(regler.value) + richtung * schritt));
+                        regler.value = String(wert);
+                        regler.dispatchEvent(new Event("input", { bubbles: true }));
+                    }, { passive: false });
+                }
+            }
+
+            function sendeTransportBefehl(type, statusText) {
+                if (!kanal) {
+                    if (transportInfo) {
+                        transportInfo.textContent = "Transport: Kanal nicht bereit";
+                    }
+                    return;
+                }
+
+                kanal.postMessage({ type: type, quelle: "editor" });
+                if (transportInfo) {
+                    transportInfo.textContent = statusText;
+                }
+            }
+
+            function sendeSpurfokus(index) {
+                if (!kanal) {
+                    return;
+                }
+
+                kanal.postMessage({
+                    type: "setActiveTrack",
+                    activeIndex: index
+                });
+            }
+
+            function sendeSoloUmschalten(trackIndex) {
+                if (!kanal || !Number.isFinite(trackIndex) || trackIndex < 0 || trackIndex > 3) {
+                    return;
+                }
+
+                kanal.postMessage({
+                    type: "setSoloTrack",
+                    trackIndex: trackIndex
+                });
+            }
+
+            function sendeSoloFensterFokus(fokussiert) {
+                if (!kanal) {
+                    return;
+                }
+
+                kanal.postMessage({
+                    type: "setSoloWindowFocus",
+                    focused: Boolean(fokussiert)
+                });
+            }
+
+            function initialisiereSoloFensterFokus() {
+                window.addEventListener("focus", function () {
+                    sendeSoloFensterFokus(true);
+                });
+
+                window.addEventListener("blur", function () {
+                    sendeSoloFensterFokus(false);
+                });
+
+                window.addEventListener("pagehide", function () {
+                    sendeSoloFensterFokus(false);
+                });
+
+                sendeSoloFensterFokus(document.hasFocus());
+            }
+
+            function aktualisiereSoloButtonAnzeige() {
+                if (!editorSoloButton) {
+                    return;
+                }
+
+                var istAktiv = aktiveTrackDaten && aktuellerSoloIndex === aktiveTrackDaten.index;
+                editorSoloButton.classList.toggle("aktiv", Boolean(istAktiv));
+                editorSoloButton.classList.toggle("wartend", Boolean(istAktiv) && !aktuellerSoloFokussiert);
+            }
+
+            function sendeQuantisierung(teilung) {
+                if (!kanal) {
+                    return;
+                }
+
+                kanal.postMessage({
+                    type: "setSubdivision",
+                    subdivision: teilung
+                });
+            }
+
+            function initialisiereSpurUndQuantSteuerung() {
+                if (spurFokusSelect) {
+                    spurFokusSelect.value = "0";
+                    spurFokusSelect.addEventListener("change", function () {
+                        var index = Number(spurFokusSelect.value);
+                        manuellerAktivIndex = Number.isFinite(index) && index >= 0 && index <= 3 ? index : -1;
+                        sendeSpurfokus(manuellerAktivIndex);
+                    });
+                }
+
+                overlaySpurCheckboxen.forEach(function (checkbox) {
+                    var trackIndex = Number(checkbox.getAttribute("data-track-index"));
+                    if (!Number.isInteger(trackIndex) || trackIndex < 0 || trackIndex > 3) {
+                        return;
+                    }
+
+                    checkbox.addEventListener("change", function () {
+                        overlaySpurAuswahl[trackIndex] = checkbox.checked;
+                        renderKomplett();
+                    });
+                });
+
+                if (quantisierungSelect) {
+                    quantisierungSelect.value = "1";
+                    quantisierungSelect.addEventListener("change", function () {
+                        renderKomplett();
+                        var teilung = Number(quantisierungSelect.value);
+                        if (Number.isInteger(teilung) && [1, 2, 4, 8, 16].indexOf(teilung) !== -1) {
+                            subdivision = teilung;
+                            quantisierungLokal = false;
+                            sendeQuantisierung(teilung);
+                        } else {
+                            quantisierungLokal = true;
+                        }
+                    });
+                }
+
+                if (editorSoloButton) {
+                    editorSoloButton.addEventListener("click", function () {
+                        if (!aktiveTrackDaten) {
+                            return;
+                        }
+
+                        sendeSoloUmschalten(aktiveTrackDaten.index);
+                    });
+                }
+            }
+
+            function initialisiereTransportSteuerung() {
+                var zurueck = document.getElementById("transportZurueck");
+                var startStop = document.getElementById("transportStartStop");
+                var stop = document.getElementById("transportStop");
+                var vor = document.getElementById("transportVor");
+
+                if (zurueck) {
+                    zurueck.addEventListener("click", function () {
+                        sendeTransportBefehl("alleZurueck", "Transport: Zurueck");
+                    });
+                }
+
+                if (startStop) {
+                    startStop.addEventListener("click", function () {
+                        sendeTransportBefehl("alleStartStop", transportLaeuft ? "Transport: Stop..." : "Transport: Start...");
+                    });
+                }
+
+                if (stop) {
+                    stop.addEventListener("click", function () {
+                        sendeTransportBefehl("alleStop", "Transport: Stop");
+                    });
+                }
+
+                if (vor) {
+                    vor.addEventListener("click", function () {
+                        sendeTransportBefehl("alleVorwaerts", "Transport: Vor");
+                    });
+                }
+            }
+
+            function initialisiereTaktRulerInteraktion() {
+                if (!taktRuler) {
+                    return;
+                }
+
+                taktRuler.addEventListener("mousedown", function (event) {
+                    if (event.button !== 0) {
+                        return;
+                    }
+
+                    event.preventDefault();
+                    taktRulerDragAktiv = true;
+                    setzeCursorPerClientX(event.clientX, true);
+                    if (transportInfo) {
+                        transportInfo.textContent = "Transport: Cursor gesetzt";
+                    }
+                });
+
+                taktRuler.addEventListener("click", function (event) {
+                    event.preventDefault();
+                    setzeCursorPerClientX(event.clientX, true);
+                    sendeTransportBefehl("alleStop", "Transport: Stop");
+                });
+
+                taktRuler.addEventListener("dblclick", function (event) {
+                    event.preventDefault();
+                    setzeCursorPerClientX(event.clientX, true);
+                    if (!transportLaeuft) {
+                        sendeTransportBefehl("alleStartStop", "Transport: Start...");
+                    }
+                });
+
+                window.addEventListener("mousemove", function (event) {
+                    if (!taktRulerDragAktiv) {
+                        return;
+                    }
+
+                    if ((event.buttons & 1) !== 1) {
+                        taktRulerDragAktiv = false;
+                        return;
+                    }
+
+                    event.preventDefault();
+                    setzeCursorPerClientX(event.clientX, true);
+                });
+
+                window.addEventListener("mouseup", function () {
+                    taktRulerDragAktiv = false;
+                });
+            }
+
+            function initialisiereCursorInteraktion() {
+                if (!cursor) {
+                    return;
+                }
+
+                cursor.addEventListener("pointerdown", function (event) {
+                    event.preventDefault();
+                    cursorDragStatus = {
+                        pointerId: event.pointerId
+                    };
+                    if (typeof cursor.setPointerCapture === "function") {
+                        cursor.setPointerCapture(event.pointerId);
+                    }
+                    setzeCursorPerClientX(event.clientX, true);
+                });
+
+                cursor.addEventListener("pointermove", function (event) {
+                    if (!cursorDragStatus || cursorDragStatus.pointerId !== event.pointerId) {
+                        return;
+                    }
+
+                    event.preventDefault();
+                    setzeCursorPerClientX(event.clientX, true);
+                });
+
+                function beendeCursorDrag(event) {
+                    if (!cursorDragStatus || cursorDragStatus.pointerId !== event.pointerId) {
+                        return;
+                    }
+
+                    if (typeof cursor.releasePointerCapture === "function") {
+                        try {
+                            cursor.releasePointerCapture(event.pointerId);
+                        } catch (_error) {
+                            // Ignorieren: Pointer capture kann bereits geloest sein.
+                        }
+                    }
+                    cursorDragStatus = null;
+                }
+
+                cursor.addEventListener("pointerup", beendeCursorDrag);
+                cursor.addEventListener("pointercancel", beendeCursorDrag);
+
+                cursor.addEventListener("dblclick", function (event) {
+                    event.preventDefault();
+                    setzeCursorPerClientX(event.clientX, true);
+                    if (!transportLaeuft) {
+                        sendeTransportBefehl("alleStartStop", "Transport: Start...");
+                    }
+                });
+            }
+
+            function uebernehmeSnapshot(snapshot) {
+                if (!snapshot || !Array.isArray(snapshot.tracks)) {
+                    return;
+                }
+
+                letzterSnapshot = snapshot;
+                var snapshotManual = Number(snapshot.manualActiveIndex);
+                manuellerAktivIndex = Number.isFinite(snapshotManual) && snapshotManual >= 0 && snapshotManual <= 3 ? snapshotManual : manuellerAktivIndex;
+                fokusIndex = holeFokusIndex(snapshot);
+
+                // Beginnt eine Spur mit der Aufnahme, wechselt der Editor automatisch auf diese Spur.
+                for (var aufnahmeIndex = 0; aufnahmeIndex < snapshot.tracks.length && aufnahmeIndex <= 3; aufnahmeIndex += 1) {
+                    var laeuftAufnahme = Boolean(snapshot.tracks[aufnahmeIndex] && snapshot.tracks[aufnahmeIndex].isRecording);
+                    if (laeuftAufnahme && !letzterAufnahmeStatus[aufnahmeIndex] && fokusIndex !== aufnahmeIndex) {
+                        manuellerAktivIndex = aufnahmeIndex;
+                        fokusIndex = aufnahmeIndex;
+                        sendeSpurfokus(aufnahmeIndex);
+                    }
+                    letzterAufnahmeStatus[aufnahmeIndex] = laeuftAufnahme;
+                }
+                manuellerAktivIndex = fokusIndex;
+
+                var track = snapshot.tracks[fokusIndex] || null;
+                if (!track) {
+                    return;
+                }
+
+                if (!dragStatus && Array.isArray(track.noteEvents)) {
+                    eventCache[fokusIndex] = track.noteEvents;
+                }
+
+                // Events werden nur bei Aenderung gesendet; daher alle Spuren cachen, nicht nur die fokussierte.
+                for (var cacheIndex = 0; cacheIndex < snapshot.tracks.length && cacheIndex <= 3; cacheIndex += 1) {
+                    var cacheTrack = snapshot.tracks[cacheIndex];
+                    if (cacheIndex !== fokusIndex && cacheTrack && Array.isArray(cacheTrack.noteEvents)) {
+                        eventCache[cacheIndex] = cacheTrack.noteEvents;
+                    }
+                }
+
+                if (selektierteEventIds.size > 0) {
+                    var ids = new Set((eventCache[fokusIndex] || []).map(function (ev) {
+                        return ev && typeof ev.eventId === "string" ? ev.eventId : "";
+                    }));
+                    var neuSelektiert = new Set();
+                    selektierteEventIds.forEach(function (id) {
+                        if (id && ids.has(id)) {
+                            neuSelektiert.add(id);
+                        }
+                    });
+                    selektierteEventIds = neuSelektiert;
+                }
+
+                aktualisiereSelectionInfo();
+
+                aktiveTrackDaten = {
+                    index: fokusIndex,
+                    isPlaying: Boolean(track.isPlaying),
+                    isRecording: Boolean(track.isRecording),
+                    tempoFaktor: Number(track.tempoFaktor) || 1,
+                    cursorMs: Math.max(0, Number(track.cursorMs) || 0),
+                    sourceDauerMs: Math.max(0, Number(track.sourceDauerMs) || 0),
+                    noteEvents: Array.isArray(eventCache[fokusIndex]) ? eventCache[fokusIndex] : []
+                };
+
+                var snapshotSolo = Number(snapshot.soloIndex);
+                aktuellerSoloIndex = Number.isFinite(snapshotSolo) && snapshotSolo >= 0 && snapshotSolo <= 3 ? snapshotSolo : -1;
+                aktuellerSoloFokussiert = Boolean(snapshot.soloFensterFokussiert);
+                aktualisiereSoloButtonAnzeige();
+
+                beatsPerBar = clamp(Number(snapshot.beatsPerBar) || 4, 1, 16);
+                subdivision = clamp(Number(snapshot.subdivision) || 1, 1, 64);
+                aktualisiereEditorWiederholung(snapshot);
+
+                if (spurFokusSelect) {
+                    var fokusWert = String(manuellerAktivIndex);
+                    if (spurFokusSelect.value !== fokusWert) {
+                        spurFokusSelect.value = fokusWert;
+                    }
+                }
+                overlaySpurCheckboxen.forEach(function (checkbox) {
+                    var checkboxTrackIndex = Number(checkbox.getAttribute("data-track-index"));
+                    checkbox.disabled = checkboxTrackIndex === fokusIndex;
+                    checkbox.title = checkbox.disabled
+                        ? "Die Fokusspur wird bereits angezeigt"
+                        : "MIDI Spur " + String(checkboxTrackIndex + 1) + " zusaetzlich anzeigen";
+                });
+
+                if (quantisierungSelect) {
+                    if (!quantisierungLokal) {
+                        var quantWert = String(subdivision);
+                        if (quantisierungSelect.value !== quantWert) {
+                            quantisierungSelect.value = quantWert;
+                        }
+                    }
+                }
+
+                var cursorDauer = Math.max(0, Number(snapshot.gridCursorDurationMs) || 0);
+                var sourceDauer = aktiveTrackDaten.sourceDauerMs;
+                totalDauerMs = Math.max(2000, cursorDauer, sourceDauer);
+
+                var nominalBeat120 = 500;
+                bars = Math.max(1, Math.ceil(totalDauerMs / (nominalBeat120 * Math.max(1, beatsPerBar))));
+
+                var transport = snapshot.transport;
+                var gemeinsamerTransportLaeuft = Boolean(
+                    transport
+                    && transport.isRunning
+                    && Number.isFinite(transport.positionMs)
+                );
+                var neueBasisMs = gemeinsamerTransportLaeuft
+                    ? Math.max(0, transport.positionMs)
+                    : aktiveTrackDaten.cursorMs;
+                var neueGeschwindigkeit = gemeinsamerTransportLaeuft
+                    ? (Number(transport.speed) > 0 ? Number(transport.speed) : 1)
+                    : ((aktiveTrackDaten.isPlaying || aktiveTrackDaten.isRecording)
+                        ? (1 / Math.max(0.05, aktiveTrackDaten.tempoFaktor))
+                        : 0);
+
+                // Laeuft der Cursor bereits mit gleicher Geschwindigkeit und liegt nah an der gemeldeten Position,
+                // nicht neu setzen: sonst entsteht bei jedem Snapshot ein kleiner Sprung (Ruckeln).
+                var abweichungMs = Math.abs(holeCursorZeitMs() - neueBasisMs);
+                var gleichmaessigWeiter = neueGeschwindigkeit > 0
+                    && cursorGeschwindigkeit === neueGeschwindigkeit
+                    && abweichungMs < 80;
+                if (!gleichmaessigWeiter) {
+                    cursorBasisMs = neueBasisMs;
+                    cursorEmpfangZeit = performance.now();
+                    cursorGeschwindigkeit = neueGeschwindigkeit;
+                }
+
+                aktualisiereCanvasGroesse();
+                renderKomplett();
+                synchronisiereStatus(snapshot);
+            }
+
+            function starteAnimation() {
+                function frame() {
+                    aktualisiereCursor();
+                    animationId = requestAnimationFrame(frame);
+                }
+                if (animationId) {
+                    cancelAnimationFrame(animationId);
+                }
+                animationId = requestAnimationFrame(frame);
+            }
+
+            function synchronisiereVertikalesScrollen() {
+                var block = false;
+
+                gridScroller.addEventListener("scroll", function () {
+                    if (block) {
+                        return;
+                    }
+                    block = true;
+                    synchronisiereTaktRulerScroll();
+                    keyboardScroller.scrollTop = gridScroller.scrollTop;
+                    setTimeout(function () { block = false; }, 0);
+                }, { passive: true });
+
+                keyboardScroller.addEventListener("scroll", function () {
+                    if (block) {
+                        return;
+                    }
+                    block = true;
+                    gridScroller.scrollTop = keyboardScroller.scrollTop;
+                    setTimeout(function () { block = false; }, 0);
+                }, { passive: true });
+            }
+
+            function initialisiereKanal() {
+                if (typeof BroadcastChannel === "undefined") {
+                    syncInfo.textContent = "Sync: BroadcastChannel nicht verfuegbar";
+                    return;
+                }
+
+                kanal = new BroadcastChannel(kanalName);
+                kanal.addEventListener("message", function (event) {
+                    var daten = event && event.data ? event.data : null;
+                    if (!daten || typeof daten.type !== "string") {
+                        return;
+                    }
+
+                    if (daten.type === "editorHistoryStatus") {
+                        if (transportInfo) {
+                            var undoCount = Math.max(0, Number(daten.undoCount) || 0);
+                            var redoCount = Math.max(0, Number(daten.redoCount) || 0);
+                            transportInfo.textContent = "Transport: Undo " + String(undoCount) + " | Redo " + String(redoCount);
+                        }
+                        return;
+                    }
+
+                    if (daten.type !== "snapshot") {
+                        return;
+                    }
+                    uebernehmeSnapshot(daten);
+                });
+
+                kanal.postMessage({ type: "ready", activeIndex: -1 });
+                kanal.postMessage({ type: "requestSnapshot", activeIndex: -1 });
+            }
+
+            function reagiereAufResize() {
+                var resizeTimer = 0;
+                window.addEventListener("resize", function () {
+                    if (resizeTimer) {
+                        clearTimeout(resizeTimer);
+                    }
+                    resizeTimer = setTimeout(function () {
+                        aktualisiereCanvasGroesse();
+                        renderKomplett();
+                    }, 80);
+                });
+            }
+
+            function initialisiereSidebarResize() {
+                if (!sidebarResizer) {
+                    return;
+                }
+
+                sidebarResizer.addEventListener("mousedown", function (event) {
+                    if (event.button !== 0) {
+                        return;
+                    }
+
+                    event.preventDefault();
+                    sidebarResizeStatus = {
+                        startX: event.clientX,
+                        startWidth: keyboardScroller ? keyboardScroller.getBoundingClientRect().width : 170
+                    };
+                    document.body.style.cursor = "col-resize";
+                    document.body.style.userSelect = "none";
+                });
+
+                window.addEventListener("mousemove", function (event) {
+                    if (!sidebarResizeStatus) {
+                        return;
+                    }
+
+                    event.preventDefault();
+                    var delta = event.clientX - sidebarResizeStatus.startX;
+                    setzeSidebarBreite(sidebarResizeStatus.startWidth + delta);
+                    aktualisiereCanvasGroesse();
+                    renderKomplett();
+                });
+
+                window.addEventListener("mouseup", function () {
+                    if (!sidebarResizeStatus) {
+                        return;
+                    }
+
+                    sidebarResizeStatus = null;
+                    document.body.style.cursor = "";
+                    document.body.style.userSelect = "";
+                });
+            }
+
+            function initialisieren() {
+                erstelleNotenliste();
+                baueTastatur();
+                setzeSidebarBreite(window.innerWidth <= 900 ? 120 : 170);
+                aktualisiereCanvasGroesse();
+                zeichneGitter();
+                aktualisiereSelectionInfo();
+                initialisiereKontextMenue();
+                synchronisiereVertikalesScrollen();
+                initialisiereSpurUndQuantSteuerung();
+                initialisiereEditorInteraktion();
+                initialisiereTransportSteuerung();
+                initialisiereEditorWiederholung();
+                initialisiereTaktRulerInteraktion();
+                initialisiereCursorInteraktion();
+                initialisiereSidebarResize();
+                reagiereAufResize();
+                starteAnimation();
+                initialisiereKanal();
+                initialisiereSoloFensterFokus();
+
+                requestAnimationFrame(function () {
+                    positioniereStartansichtAufC3BisC4();
+                });
+            }
+
+            initialisieren();
+        })();
+    </script>
+</body>
+</html>

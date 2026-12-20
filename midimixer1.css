@@ -1,0 +1,2248 @@
+﻿/* html { zoom: 0.8; } */
+body{
+    margin: 0px;
+    padding:0px;
+    font-family: Arial, sans-serif;
+     
+}
+
+#kleinbildschirm-hinweis {
+    display: none;
+}
+
+:root {
+    --klaviatur-mini-left: 12px;
+    --klaviatur-mini-width: 220px;
+    --speicherbereich-start: calc(var(--klaviatur-mini-left) + var(--klaviatur-mini-width) + 12px);
+    --alle-spalte-breite: 290px;
+    --spur-anzeige-fenster-breite: clamp(240px, 32vw, 640px);
+    --spur-fenster-pegel-abstand: 10px;
+    --synth-einstellungen-fix-top: 88px;
+    --synth-einstellungen-fix-hoehe: 46px;
+}
+
+#grundplatte {
+min-height: 100vh;
+height: auto;
+width: max-content;
+min-width: 100%;
+background: linear-gradient(to right, #e26565, #f7b7b7);
+border: 1px solid #1d0303;
+padding: 0px  0px;
+margin: 0;
+font-family: Arial, sans-serif;
+display: grid;
+grid-template-areas: "midi-out"
+                     "synth-steuerung"
+                     "midispur1"
+                     "midispur2"
+                     "midispur3"
+                     "midispur4";
+grid-template-rows: repeat(6, max-content);
+grid-auto-rows: max-content;
+align-content: start;
+row-gap: 2px;
+}
+/* ---------------Midi-out Anzeige-------- */
+#midi-out-box {
+    grid-area: midi-out;
+    width: 100%;
+    min-height: 40px;
+    background-color: #d9a2a2;
+    border: black solid 4px;
+    display: flex;
+    align-items: center;
+    flex-wrap: nowrap;
+    gap: 4px;
+    box-sizing: border-box;
+    padding: 3px;
+    overflow-x: auto;
+    overflow-y: hidden;
+    scrollbar-width: thin;
+}
+
+#midi-out-box label {
+    font-size: 0.74em;
+    font-weight: bold;
+    
+}
+/* ------------------------------ 2 Container Wellenform usw------------------------------------------------- */
+#synth-spursteuerung-box {
+    grid-area: synth-steuerung;
+    width: 100%;
+    height: auto;
+    background-color: #d9a2a2;
+    border: black solid 4px;
+    display: flex;
+    align-items: center;
+    flex-wrap: nowrap;
+    gap: 8px;
+    box-sizing: border-box;
+    padding: 8px;
+    overflow-x: auto;
+    overflow-y: visible;
+    scrollbar-width: thin;
+    
+}
+
+#synth-spursteuerung-box label {
+    font-size: 0.82em;
+    font-weight: bold;
+}
+
+#synth-einstellungen-box {
+    width: 100%;
+    height: auto;
+    background-color: #d9a2a2;
+    border: black solid 4px;
+    position: fixed;
+    top: var(--synth-einstellungen-fix-top);
+    left: 0;
+    right: 0;
+    z-index: 1200;
+    display: flex;
+    align-items: center;
+    flex-wrap: nowrap;
+    gap: 50px;
+    box-sizing: border-box;
+    padding: 6px;
+    overflow-x: auto;
+    overflow-y: visible;
+    scrollbar-width: thin;
+
+}
+
+#synth-einstellungen-box label {
+    font-size: 0.82em;
+    font-weight: bold;
+    background-color: #f1d0d0;
+    border: 1px solid #5f2b2b;
+    border-radius: 4px;
+    padding: 2px 7px;
+    box-shadow: inset 0 0 0 1px #ffffff66;
+    line-height: 1.1;
+}
+
+#synth-einstellungen-links {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    flex: 0 0 auto;
+}
+
+#synth-einstellungen-rechts {
+    display: inline-flex;
+    align-items: center;
+    gap: 14px;
+    margin-left: auto;
+    transform: translateX(-4px);
+    flex: 0 0 auto;
+}
+
+#synth-einstellungen-rechts > * {
+    margin-right: 2px;
+}
+
+#synth-einstellungen-rechts > *:last-child {
+    margin-right: 0;
+}
+
+#synth-einstellungen-rechts .buttons + .buttons {
+    margin-left: 9px;
+}
+
+#synth-einstellungen-rechts .bereich-trenner {
+    position: relative;
+    padding-left: 10px;
+    margin-left: 12px;
+}
+
+#synth-einstellungen-rechts .bereich-trenner::before {
+    /* content: ""; */
+    position: absolute;
+    left: -10px;
+    top: -6px;
+    bottom: -6px;
+    width: 3px;
+    background-color: #2a0f0f;
+    border-radius: 2px;
+    box-shadow: 0 0 0 1px #f4dede;
+    pointer-events: none;
+}
+
+.spur-synth-gruppe {
+    height: 28px;
+    border: 4px solid #271414;
+    border-radius: 8px;
+    background-color: #ffffff;
+    padding: 0 4px;
+    box-sizing: border-box;
+    display: inline-flex;
+    align-items: center;
+    gap: 16px;
+    margin-right: 6px;
+    
+    box-shadow: inset 0 0 0 1px #ffffff55;
+}
+
+.spur-synth-gruppe:last-child {
+    margin-right: 0;
+}
+
+.spur-synth-gruppe[data-spur-index="0"] {
+    background-color: #ffffff;
+    border-color: #7d2f2f;
+}
+
+.spur-synth-gruppe[data-spur-index="1"] {
+    border-color: #7d522f;
+}
+
+.spur-synth-gruppe[data-spur-index="2"] {
+    border-color: #2f6f45;
+}
+
+.spur-synth-gruppe[data-spur-index="3"] {
+    border-color: #2f4f7d;
+}
+
+.spur-synth-debug-gruppe {
+    border-color: #2f4f7d;
+    gap: 6px;
+}
+
+.spur-synth-debug-gruppe .synth-inline-checkbox {
+    font-size: 0.66em;
+}
+
+.spur-synth-debug-gruppe #routingDebugStatus {
+    min-width: 168px;
+}
+
+.spur-synth-gruppe label {
+    font-size: 0.66em;
+    font-weight: bold;
+}
+
+.spur-synth-titel {
+    font-size: 0.7em;
+    font-weight: bold;
+    min-width: 18px;
+    text-align: center;
+    color: #2a0f0f;
+}
+
+.spur-synth-gruppe .synth-volume-regler {
+    width: 58px;
+    accent-color: #4a1f1f !important;
+    background-color: #d3adad;
+    border: 1px solid #6a3a3a;
+    border-radius: 3px;
+}
+
+#synth-spursteuerung-box .spur-synth-gruppe .synth-volume-regler::-webkit-slider-runnable-track {
+    background-color: #be8f8f;
+    border: 1px solid #4a1f1f;
+}
+
+#synth-spursteuerung-box .spur-synth-gruppe .synth-volume-regler::-moz-range-track {
+    background-color: #be8f8f;
+    border: 1px solid #4a1f1f;
+}
+
+.synth-control-select.spur-synth-oktave-select {
+    min-width: 30px;
+    max-width: 30px;
+    width: 30px;
+    flex: 0 0 30px;
+    height: 24px;
+    font-size: 0.66em;
+    padding: 0;
+    text-align: center;
+    text-align-last: center;
+    appearance: none;
+    -webkit-appearance: none;
+    -moz-appearance: none;
+}
+
+#synth-spursteuerung-box .synth-control-select.spur-synth-select {
+    min-width: 27px !important;
+    max-width: 27px !important;
+    width: 27px !important;
+    flex: 0 0 27px;
+    height: 24px;
+    font-size: 0.66em;
+    background-color: #be8f8f !important;
+    border-color: #4a1f1f !important;
+    color: #120808 !important;
+    padding: 0;
+    text-align: center;
+    text-align-last: center;
+    appearance: none;
+    -webkit-appearance: none;
+    -moz-appearance: none;
+}
+
+#synth-spursteuerung-box .synth-control-select.spur-synth-select.spur-synth-select-versteckt {
+    position: absolute;
+    width: 1px !important;
+    min-width: 1px !important;
+    max-width: 1px !important;
+    height: 1px;
+    opacity: 0;
+    pointer-events: none;
+    border: 0;
+    padding: 0;
+}
+
+.spur-synth-wellenform-popup {
+    position: relative;
+    width: 27px;
+    height: 24px;
+    flex: 0 0 27px;
+}
+
+.spur-synth-wellenform-trigger {
+    width: 27px;
+    height: 24px;
+    padding: 0;
+    border: 2px solid #4a1f1f;
+    background-color: #be8f8f;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    box-sizing: border-box;
+    touch-action: manipulation;
+}
+
+.spur-synth-wellenform-trigger img {
+    width: 16px;
+    height: 10px;
+    display: block;
+}
+
+.spur-synth-wellenform-kontext {
+    position: fixed;
+    display: none;
+    flex-direction: row;
+    gap: 6px;
+    padding: 6px;
+    border: 2px solid #4a1f1f;
+    background-color: #e5b3b3;
+    z-index: 3000;
+    box-shadow: 2px 2px 8px rgba(0, 0, 0, 0.25);
+}
+
+.spur-synth-wellenform-option {
+    width: 48px;
+    height: 48px;
+    padding: 0;
+    border: 1px solid #4a1f1f;
+    background-color: #f2d7d7;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    touch-action: manipulation;
+}
+
+.spur-synth-wellenform-option img {
+    width: 32px;
+    height: 22px;
+    display: block;
+}
+
+.spur-synth-wellenform-trigger:focus-visible,
+.spur-synth-wellenform-option:focus-visible {
+    outline: 3px solid #fff0b8;
+    outline-offset: 2px;
+}
+
+.spur-synth-wellenform-option.aktiv {
+    background-color: #fff0b8;
+}
+
+@media (pointer: coarse) {
+    .spur-synth-gruppe {
+        height: auto;
+        min-height: 56px;
+    }
+
+    .spur-synth-wellenform-popup {
+        width: 48px;
+        height: 48px;
+        flex-basis: 48px;
+    }
+
+    .spur-synth-wellenform-trigger {
+        width: 48px;
+        height: 48px;
+    }
+
+    .spur-synth-wellenform-kontext {
+        gap: 8px;
+        padding: 8px;
+    }
+
+    .spur-synth-wellenform-option {
+        width: 56px;
+        height: 56px;
+    }
+
+    .spur-synth-wellenform-option img {
+        width: 38px;
+        height: 28px;
+    }
+}
+
+#synth-spursteuerung-box .spur-synth-wert {
+    min-width: 28px;
+    height: 22px;
+    font-size: 0.66em;
+    padding: 0 3px;
+    background-color: #be8f8f !important;
+    border-color: #4a1f1f !important;
+    color: #120808 !important;
+}
+
+.midi-out-select {
+    height: 28px;
+    min-width: 150px;
+    border: 2px solid #271414;
+    background-color: #f4d0d0;
+    font-weight: bold;
+    font-size: 0.74em;
+}
+
+#audioOutStatus,
+#midiOutStatus,
+#midiInStatus {
+    min-width: 120px;
+}
+
+.midi-programm-select {
+    height: 34px;
+    width: 74px;
+    min-width: 74px;
+    box-sizing: border-box;
+    border: 2px solid #271414;
+    background-color: #f4d0d0;
+    font-weight: bold;
+}
+
+.midi-bank-select {
+    height: 34px;
+    width: 58px;
+    min-width: 58px;
+    box-sizing: border-box;
+    border: 2px solid #271414;
+    background-color: #f4d0d0;
+    font-weight: bold;
+}
+
+.midi-kanal-select {
+    height: 34px;
+    width: 52px;
+    min-width: 52px;
+    box-sizing: border-box;
+    border: 2px solid #271414;
+    background-color: #f4d0d0;
+    font-weight: bold;
+}
+
+.spur-layout-spacer {
+    width: 52px;
+    min-width: 52px;
+    height: 34px;
+    flex: 0 0 52px;
+    pointer-events: none;
+}
+
+.audio-spur-label {
+    border: 2px solid #271414;
+    background-color: #f4d0d0;
+    color: #2a0f0f;
+    font-weight: bold;
+    font-size: 0.9em;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    pointer-events: none;
+}
+
+.audio-midi-platzhalter {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: #2a0f0f;
+    font-size: 0.82em;
+    pointer-events: none;
+    box-sizing: border-box;
+}
+
+.synth-volume-regler {
+    width: 95px;
+    accent-color: #7e2a2a;
+}
+
+.synth-oktave-regler {
+    width: 80px;
+    accent-color: #7e2a2a;
+}
+
+.synth-control-select {
+    height: 28px;
+    min-width: 135px;
+    border: 2px solid #271414;
+    background-color: #f4d0d0;
+    font-weight: bold;
+    font-size: 0.74em;
+}
+
+.synth-inline-checkbox {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 0.78em;
+    font-weight: bold;
+    white-space: nowrap;
+}
+
+.synth-inline-checkbox input {
+    margin: 0;
+}
+
+#gridSubdivisionSelect {
+    min-width: 72px;
+    width: 72px;
+}
+
+#metronomeCountInSelect {
+    min-width: 62px;
+    width: 62px;
+    padding: 0 4px;
+    text-align: center;
+}
+
+.metronome-volume-regler {
+    width: 95px;
+    accent-color: #7e2a2a;
+}
+
+#midi-out-box .buttons,
+#midi-out-box .anzeige {
+    height: 28px;
+    font-size: 0.74em;
+    padding: 0 6px;
+    border-width: 2px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.signal-led {
+    display: inline-block;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background-color: #444;
+    border: 1px solid #222;
+    box-shadow: none;
+    flex-shrink: 0;
+    transition: background-color 0.05s, box-shadow 0.05s;
+}
+
+.signal-led.aktiv {
+    background-color: #00ff44;
+    box-shadow: 0 0 6px 2px #00ff44;
+}
+
+#synth-einstellungen-box .buttons,
+#synth-einstellungen-box .anzeige {
+    height: 30px;
+    font-size: 0.82em;
+    padding: 0 8px;
+    border-width: 3px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+#synth-einstellungen-box .buttons {
+    box-shadow: 0 0 0 1px #ffe1e1 inset, 2px 2px 5px rgba(0, 0, 0, 0.35);
+}
+
+#synth-einstellungen-box .synth-control-select,
+#synth-einstellungen-box .metronome-volume-regler,
+#synth-einstellungen-box .metronome-tempo-regler {
+    box-shadow: 0 0 0 1px #ffffff66 inset;
+    border-color: #5f2b2b;
+}
+
+.midispur{
+    width: 100%;
+    min-width: max-content;
+    min-height: 64px;
+    background-color: #dcb5b5; 
+    border: black solid 4px;             
+    justify-content: left;
+    align-items: center;
+    gap: 10px;
+    display: flex;
+    justify-content: flex-start 10px;
+    box-sizing: border-box;
+    flex-wrap: nowrap;
+    overflow-x: hidden;
+    overflow-y: hidden;
+    scrollbar-width: thin;
+}
+
+#midispur1 {
+    grid-area: midispur1;
+    margin-top: var(--synth-einstellungen-fix-hoehe);
+}
+
+#midispur2 {
+    grid-area: midispur2;
+}
+
+#midispur3 {
+    grid-area: midispur3;
+}
+
+#midispur4 {
+    grid-area: midispur4;
+}
+
+@media (pointer: coarse) {
+    #grundplatte {
+        grid-template-areas: "midi-out"
+                             "synth-steuerung"
+                             "synth-einstellungen"
+                             "midispur1"
+                             "midispur2"
+                             "midispur3"
+                             "midispur4";
+        grid-template-rows: repeat(7, max-content);
+    }
+
+    #synth-einstellungen-box {
+        grid-area: synth-einstellungen;
+        position: sticky;
+        top: 0;
+    }
+
+    #midispur1 {
+        margin-top: 0;
+    }
+}
+
+/* MIDI-Spur-Elemente fest links-nach-rechts sortieren */
+.midispur > button[id^="spurnummer"] {
+    order: 1;
+}
+
+.midispur > output[id^="anzeigespur"] {
+    order: 2;
+}
+
+.midispur > output[id^="statusspur"] {
+    order: 3;
+}
+
+.midispur > .spur-reglerblock {
+    order: 4;
+}
+
+.midispur > select[id^="midiKanal"] {
+    order: 5;
+}
+
+.midispur > select[id^="midiBankMsb"] {
+    order: 6;
+}
+
+.midispur > select[id^="midiProgramm"] {
+    order: 7;
+}
+
+.midispur > button[id^="zuruck-button"] {
+    order: 8;
+}
+
+.midispur > button[id^="vorwarts-button"] {
+    order: 9;
+}
+
+.midispur > button[id^="stop-button"] {
+    order: 10;
+}
+
+.midispur > button[id^="play-button"] {
+    order: 11;
+}
+
+.midispur > button[id^="aufnahme"] {
+    order: 12;
+}
+
+.midispur > .spur-mute-solo {
+    order: 13;
+}
+
+.midispur > .eingangs-pegel {
+    order: 14;
+}
+
+.midispur > .spur-fenster-wrapper {
+    order: 15;
+}
+
+.midispur.spur-tastatur-fokus,
+.audiospur.spur-tastatur-fokus {
+    outline: 3px solid #f2ff75;
+    outline-offset: -3px;
+    box-shadow: 0 0 10px 2px #f2ff75aa;
+}
+.audiospur{     
+    width: 100%;
+    min-width: max-content;
+    min-height: 64px;       
+    background  : linear-gradient(to right, #dc9292, #f7b7b7);       
+    border: black solid 4px;              
+    justify-content: left;      
+    align-items: center;        
+    gap: 10px;       
+    display: flex;      
+    box-sizing: border-box;      
+    flex-wrap: nowrap;
+    overflow-x: hidden;
+    overflow-y: hidden;
+    scrollbar-width: thin;
+}       
+
+/* Audio-Spur-Elemente an MIDI-Layout angeglichen */
+.audiospur > button[id^="audiospurnummer"] {
+    order: 1;
+}
+
+.audiospur > output[id^="anzeigeaudiospur"] {
+    order: 2;
+}
+
+.audiospur > output[id^="statusaudiospur"] {
+    order: 3;
+}
+
+.audiospur > .spur-reglerblock {
+    order: 4;
+}
+
+.audiospur > .spur-layout-spacer.audio-spur-label {
+    order: 5;
+}
+
+.audiospur > .audio-midi-platzhalter.midi-bank-select {
+    order: 6;
+}
+
+.audiospur > .audio-midi-platzhalter.midi-programm-select {
+    order: 7;
+}
+
+.audiospur > button[id^="audio-zuruck-button"] {
+    order: 8;
+}
+
+.audiospur > button[id^="audio-vorwarts-button"] {
+    order: 9;
+}
+
+.audiospur > button[id^="audio-stop-button"] {
+    order: 10;
+}
+
+.audiospur > button[id^="audio-play-button"] {
+    order: 11;
+}
+
+.audiospur > button[id^="audio-aufnahme"] {
+    order: 12;
+}
+
+.audiospur > .spur-mute-solo {
+    order: 13;
+}
+
+.audiospur > .eingangs-pegel {
+    order: 14;
+}
+
+.audiospur > .audio-fenster-mit-zeit {
+    order: 15;
+}
+
+.wiederholung-bereich {
+    position: absolute;
+    background: rgba(255, 255, 255, 0.16);
+    pointer-events: none;
+    z-index: 1;
+}
+
+.midi-fenster-wrapper > .wiederholung-bereich {
+    background: rgba(128, 128, 128, 0.45);
+}
+/* Globale Wiederholung Box */
+#globale-wiederholung-box {
+    width: 100%;
+    box-sizing: border-box;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    padding: 6px 12px;
+    background: linear-gradient(to right, #df7474, #f7b7b7);
+    border: black solid 4px;
+    border-top: none;
+}
+
+#globale-wiederholung-box input[type="range"] {
+    flex: 0 1 320px;
+}
+
+#globaleWiederholungAktiv {
+    width: 26px;
+    height: 26px;
+    flex: 0 0 26px;
+}
+
+/*Dateien laden, speichern und alle Spuren (Projekt) speichern Box */
+#dateienladenspeichern-box {
+    width: 100%;
+    height: auto;
+    background: linear-gradient(to right, #df7474, #f7b7b7);
+    border: black solid 4px;
+    display: flex;
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: 12px;
+    box-sizing: border-box;
+    padding: 6px calc(8px + var(--alle-spalte-breite)) 6px var(--speicherbereich-start);
+    position: relative;
+}
+
+.laden-speichern-gruppe {
+    background: rgba(40, 216, 48, 0.16);
+    border: black solid 2px;
+    border-radius: 4px;
+    position: relative;
+    height: auto;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+
+}
+
+#dateienladenspeichern-box .laden-speichern-gruppe:first-child {
+    position: static;
+}
+
+#klaviatur-fenster-toggle-button,
+#klaviatur-fenster-toggle-button-speicher {
+    min-width: 168px;
+    height: 48px;
+    padding: 0 12px;
+    font-size: 0.9em;
+    font-weight: bold;
+    white-space: nowrap;
+}
+/*Projekt speichern unter und alle Spuren speichern Boxen */
+#alle-spuren-speichern-box {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    align-items: flex-start;
+    justify-content: flex-start;
+}
+
+.laden-speichern-gruppe .buttons,
+#alle-spuren-speichern-box .buttons {
+    font-size: 0.78em;
+    height: 26px;
+    padding: 0 6px;
+    white-space: nowrap;
+}
+
+#klaviatur-fenster-toggle-button {
+    flex: 0 0 auto;
+}
+
+#klaviatur-fenster-toggle-button-speicher {
+    position: absolute;
+    left: 12px;
+    top: 8px;
+}
+
+.laden-speichern-gruppe p,
+#alle-spuren-speichern-box p {
+    margin: 2px 0;
+    font-size: 0.78em;
+    font-weight: bold;
+}
+
+.midi-speichern-bereich {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+}
+
+.audio-laden-speichern-bereich {
+    background: linear-gradient(to right, #df7474, #f7b7b7);
+    /* background: rgba(40, 216, 48, 0.16); */
+    border: black solid 2px;
+    border-radius: 4px;
+    display: flex;
+    flex-direction: column;
+    /* gap: 12px; */
+}
+
+.midi-export-optionen {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 3px;
+    margin-bottom: 4px;
+}
+
+.midi-speichern-gruppe {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+}
+
+.midi-speichern-gruppe p {
+    margin-bottom: 2px;
+}
+
+.midi-export-zeile {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    height: 28px;
+}
+
+.midi-export-optionen label {
+    font-size: 0.78em;
+    font-weight: bold;
+}
+
+.midi-export-optionen .synth-control-select {
+    min-width: 70px;
+    height: 26px;
+    font-size: 0.78em;
+    box-sizing: border-box;
+}
+
+.midi-export-zahl {
+    width: 62px;
+    height: 26px;
+    border: 2px solid #271414;
+    background-color: #f4d0d0;
+    font-weight: bold;
+    font-size: 0.78em;
+    box-sizing: border-box;
+    padding: 0 4px;
+}
+
+#alle-spuren-playstop-box {
+     background-color: #d09292; /* so ist es besser */
+    border: black solid 2px;
+    display: flex;
+    flex-direction: row;
+    gap: 6px;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: nowrap;
+    margin: 22px 0 0 18px;
+    padding: 4px;
+    order: 6;
+    position: relative;
+    left: auto;
+    right: auto;
+    top: auto;
+    transform: none;
+    z-index: 1;
+}
+
+#klaviatur-fenster {
+    position: fixed;
+    z-index: 5001;
+    background: linear-gradient(to right, #df7474, #f7b7b7);
+    border: 3px solid #2a1212;
+    box-shadow: 3px 3px 10px rgba(0, 0, 0, 0.35);
+    border-radius: 6px;
+    width: max-content;
+    max-width: none;
+}
+
+#klaviatur-fenster.minimiert {
+    display: none;
+}
+
+#klaviatur-fenster.maximiert {
+    bottom: 12px;
+    left: 12px;
+    right: auto;
+    top: auto;
+    width: max-content;
+    height: auto;
+}
+
+#klaviatur-fenster-kopf {
+    height: 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 8px;
+    font-size: 0.78em;
+    font-weight: bold;
+    color: #fff6f6;
+    background: linear-gradient(to bottom, #6a2626, #4a1a1a);
+    border-bottom: 2px solid #2a1212;
+    cursor: grab;
+    user-select: none;
+    touch-action: none;
+}
+
+#klaviatur-fenster.minimiert #klaviatur-fenster-kopf {
+    border-bottom: none;
+    cursor: pointer;
+}
+
+#klaviatur-fenster.maximiert #klaviatur-fenster-kopf {
+    min-height: 44px;
+}
+
+#klaviatur-fenster.minimiert #klaviatur-box {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+#klaviatur-fenster.minimiert .klaviatur-steuerung {
+    display: none;
+}
+
+#klaviatur-fenster.minimiert #klaviatur-3oktaven {
+    display: none;
+}
+
+#klaviatur-fenster-kopf:active {
+    cursor: grabbing;
+}
+
+#klaviatur-toggle-button {
+    height: 20px;
+    width: 24px;
+    padding: 0;
+    font-size: 0.9em;
+    border: 1px solid #4a1a1a;
+    background: linear-gradient(to bottom, #8a3434, #5a2222);
+    color: #fff6f6;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 3px;
+    flex-shrink: 0;
+}
+
+#klaviatur-toggle-button:hover {
+    background: linear-gradient(to bottom, #a84444, #6a2a2a);
+}
+
+#klaviatur-box {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    align-items: flex-start;
+    justify-content: flex-start;
+    padding: 6px;
+    box-sizing: border-box;
+    max-width: 100%;
+    max-height: min(48vh, 420px);
+    overflow: auto;
+    overscroll-behavior-x: contain;
+}
+
+#klaviatur-box p {
+    margin: 2px 0;
+    font-size: 0.78em;
+    font-weight: bold;
+}
+
+#klaviatur-minimiert-text {
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    font-size: 0.9em;
+    font-weight: bold;
+    color: #3f1717;
+    letter-spacing: 0.05em;
+}
+
+#klaviatur-fenster.minimiert #klaviatur-minimiert-text {
+    display: flex;
+}
+
+.klaviatur-minimiert-icon {
+    position: relative;
+    width: 56px;
+    height: 30px;
+    border: 2px solid #2a1212;
+    border-radius: 4px;
+    background:
+        linear-gradient(to right,
+            #fffdf7 0,
+            #fffdf7 14%,
+            #2a1212 14%,
+            #2a1212 16%,
+            #fffdf7 16%,
+            #fffdf7 30%,
+            #2a1212 30%,
+            #2a1212 32%,
+            #fffdf7 32%,
+            #fffdf7 46%,
+            #2a1212 46%,
+            #2a1212 48%,
+            #fffdf7 48%,
+            #fffdf7 62%,
+            #2a1212 62%,
+            #2a1212 64%,
+            #fffdf7 64%,
+            #fffdf7 78%,
+            #2a1212 78%,
+            #2a1212 80%,
+            #fffdf7 80%,
+            #fffdf7 100%);
+    box-shadow: inset 0 -4px 8px rgba(0, 0, 0, 0.12);
+}
+
+.klaviatur-minimiert-schwarz {
+    position: absolute;
+    top: 0;
+    width: 6px;
+    height: 15px;
+    border-radius: 0 0 3px 3px;
+    background: linear-gradient(to bottom, #534343, #120c0c);
+    box-shadow: 1px 1px 3px rgba(0, 0, 0, 0.28);
+}
+
+.klaviatur-minimiert-schwarz.schwarz-1 {
+    left: 8px;
+}
+
+.klaviatur-minimiert-schwarz.schwarz-2 {
+    left: 24px;
+}
+
+.klaviatur-minimiert-schwarz.schwarz-3 {
+    left: 40px;
+}
+
+.klaviatur-minimiert-label {
+    line-height: 1;
+}
+
+#alle-spuren-zuruck-button,
+#alle-spuren-stop-button,
+#alle-spuren-vorwarts-button {
+    height: 40px;
+    font-size: 0.9em;
+    border: 2px solid #f7b7b7;
+    box-shadow: none ;
+    appearance: none;
+    -webkit-appearance: none;
+    padding: 0 10px;
+    min-width: 78px;
+    white-space: nowrap;
+}
+
+.klaviatur-steuerung {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    width: auto;
+    flex-wrap: wrap;
+}
+
+.klaviatur-groesse-label {
+    font-size: 0.72em;
+    font-weight: bold;
+    color: #3e1717;
+}
+
+#klaviatur-tastenbreite {
+    width: 90px;
+    accent-color: #7e2a2a;
+}
+
+#klaviatur-tastenbreite-wert {
+    min-width: 52px;
+    height: 24px;
+    font-size: 0.72em;
+    border-width: 2px;
+    padding: 0 6px;
+}
+
+.klaviatur-steuerung .buttons {
+    height: 24px;
+    font-size: 0.72em;
+    border-width: 2px;
+    padding: 0 6px;
+}
+
+#klaviatur-oktave-info {
+    height: 24px;
+    font-size: 0.72em;
+    border-width: 2px;
+    padding: 0 8px;
+}
+
+#klaviatur-3oktaven {
+    position: relative;
+    width: 735px;
+    height: 220px;
+    border: 2px solid #221010;
+    background: linear-gradient(to bottom, #4a2323, #1d0f0f);
+    border-radius: 5px;
+    box-sizing: border-box;
+    overflow: hidden;
+    touch-action: pan-x;
+}
+
+#klaviatur-fenster.minimiert #klaviatur-3oktaven {
+    display: none;
+}
+
+.klavier-taste {
+    position: absolute;
+    box-sizing: border-box;
+    user-select: none;
+}
+
+.klavier-label {
+    position: absolute;
+    left: 50%;
+    bottom: 3px;
+    transform: translateX(-50%);
+    font-size: 0.58em;
+    font-weight: bold;
+    color: #4d3434;
+    pointer-events: none;
+}
+
+.klavier-taste.weiss {
+    top: 0;
+    height: 100%;
+    border: 1px solid #1e1414;
+    background: linear-gradient(to bottom, #fffdfa, #d9caca);
+    border-radius: 0 0 4px 4px;
+    z-index: 1;
+}
+
+.klavier-taste.schwarz {
+    top: 0;
+    height: 60%;
+    border: 1px solid #0c0707;
+    background: linear-gradient(to bottom, #423434, #0d0909);
+    border-radius: 0 0 4px 4px;
+    z-index: 2;
+}
+
+.klavier-taste.aktiv.weiss {
+    background: linear-gradient(to bottom, #fff8ad, #cfbc5f);
+}
+
+.klavier-taste.aktiv.schwarz {
+    background: linear-gradient(to bottom, #ffe493, #8b5d17);
+}
+
+@media (max-width: 900px) {
+    #klaviatur-fenster {
+        left: 12px;
+        right: auto;
+        bottom: 12px;
+        top: auto;
+        width: max-content;
+        max-width: none;
+    }
+
+    #dateienladenspeichern-box {
+        padding-left: 8px;
+        padding-right: 8px;
+    }
+
+    #alle-spuren-playstop-box {
+        position: relative;
+        left: auto;
+        right: auto;
+        top: auto;
+        transform: none;
+        margin: 6px 0 6px auto;
+    }
+
+    #klaviatur-3oktaven {
+        min-width: 0;
+    }
+}
+
+@media (pointer: coarse) {
+    #klaviatur-fenster-toggle-button,
+    #klaviatur-fenster-toggle-button-speicher {
+        min-width: 184px;
+        height: 56px;
+        font-size: 1em;
+    }
+
+    #klaviatur-fenster.maximiert {
+        left: 12px;
+        right: auto;
+        bottom: 12px;
+        width: max-content;
+        max-width: none;
+    }
+
+    #klaviatur-fenster.maximiert #klaviatur-fenster-kopf {
+        min-height: 52px;
+        font-size: 1em;
+    }
+
+    #klaviatur-toggle-button {
+        width: 44px;
+        height: 44px;
+        font-size: 1.4em;
+    }
+
+    #klaviatur-3oktaven {
+        height: 260px;
+    }
+
+    .klavier-label {
+        font-size: 0.8em;
+    }
+
+    .klaviatur-steuerung .buttons,
+    #klaviatur-oktave-info {
+        min-height: 44px;
+        height: 44px;
+        font-size: 0.9em;
+        padding: 0 10px;
+    }
+}
+
+@media (max-width: 760px) {
+    #grundplatte {
+        display: none;
+    }
+
+    #kleinbildschirm-hinweis {
+        min-height: 100vh;
+        display: grid;
+        place-content: center;
+        gap: 10px;
+        padding: 28px 20px;
+        box-sizing: border-box;
+        text-align: center;
+        background: linear-gradient(to right, #e26565, #f7b7b7);
+        color: #1d0303;
+    }
+
+    #kleinbildschirm-hinweis h2 {
+        margin: 0;
+        font-size: 1.4rem;
+    }
+
+    #kleinbildschirm-hinweis p {
+        margin: 0;
+        font-size: 1rem;
+        line-height: 1.35;
+        font-weight: bold;
+    }
+}
+/*                   */
+.buttons {
+    height: 30px;
+    width: auto;
+    background: linear-gradient(to top, #ca8e8e, #f7b7b7);
+    border: black solid 3px;
+    font-size: 1em;
+    font-weight: bold;
+    margin: 1px;
+    cursor: pointer;
+    box-shadow: 2px 2px 5px rgba(0, 0, 0, 0.3);
+    text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.2);
+    padding: 0 8px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    line-height: 1.2;
+    white-space: nowrap;
+    vertical-align: middle;
+}
+.buttons:hover {
+    background-color: #e3bdbd;
+}  
+
+.midispur > button[id^="aufnahme"],
+.audiospur > button[id^="audio-aufnahme"] {
+    aspect-ratio: 1;
+    box-sizing: border-box;
+    flex: 0 0 auto;
+    padding: 0;
+    border-radius: 50%;
+}
+
+.buttons[data-toggle-state="an"],
+.buttons[data-toggle-state="an"]:hover {
+    background: #2fa44a !important;
+    color: #ffffff !important;
+}
+
+.buttons[data-toggle-state="aus"],
+.buttons[data-toggle-state="aus"]:hover {
+    background: #bf2f2f !important;
+    color: #ffffff !important;
+}
+
+.buttons.button-klick-zurueck,
+.buttons.button-klick-zurueck:hover {
+    background-color: #e3bdbd !important;
+    color: #3f1717;
+}
+
+#internerSynthMuteButton[data-muted="false"] {
+    background-color: #4f7a32;
+    color: #ffffff;
+}
+
+
+
+#tastaturhilfe-box {
+    width: 100%;
+    border: black solid 3px;
+    background: linear-gradient(to right, #e7b4a6, #f4d7cf);
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 14px;
+    align-items: center;
+    padding: 6px 8px;
+    box-sizing: border-box;
+    font-size: 0.82em;
+    font-weight: bold;
+}
+
+#tastaturhilfe-box .hilfe-titel {
+    font-size: 0.95em;
+    color: #5a2121;
+    min-width: 80px;
+}
+
+#tastaturhilfe-box .aktive-spur-anzeige {
+    border: 2px solid #5a2121;
+    background-color: #fff6d8;
+    color: #5a2121;
+    padding: 2px 8px;
+    border-radius: 14px;
+    font-size: 0.95em;
+    min-width: 190px;
+    text-align: center;
+}
+
+#tastaturhilfe-box .midi-in-debug-anzeige {
+    min-width: 280px;
+    font-family: "Consolas", "Courier New", monospace;
+    background-color: #f6f8ff;
+    border-color: #2f3f6a;
+    color: #1d2c4f;
+}
+
+#tastaturhilfe-box .midi-in-debug-gruppe {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+}
+
+#tastaturhilfe-box .midi-in-debug-toggle {
+    height: 28px;
+    font-size: 0.86em;
+    padding: 0 10px;
+}
+
+#tastaturhilfe-box kbd {
+    border: 1px solid #4f3d3d;
+    border-bottom-width: 2px;
+    border-radius: 4px;
+    background-color: #fff3e8;
+    padding: 1px 5px;
+    font-family: "Consolas", "Courier New", monospace;
+    font-size: 0.95em;
+}
+
+#internerSynthMuteButton[data-muted="true"] {
+    background-color: #7e2a2a;
+    color: #ffffff;
+}
+
+#internerSynthMuteButton[data-muted="false"]:hover {
+    background-color: #5f9140;
+}
+
+#internerSynthMuteButton[data-muted="true"]:hover {
+    background-color: #9a3838;
+}
+
+#midiVerbindenButton.button-unverbunden {
+    background-color: #a62f2f;
+    color: #ffffff;
+}
+
+#midiVerbindenButton.button-unverbunden:hover {
+    background-color: #c13c3c;
+}
+
+#midiVerbindenButton.button-verbunden {
+    background-color: #8dff8d;
+    color: #123512;
+    box-shadow: 0 0 0 2px #5cd65c inset, 0 0 8px #7dff7d;
+}
+
+#midiVerbindenButton.button-verbunden:hover {
+    background-color: #a8ff9b;
+    box-shadow: 0 0 0 2px #66df66 inset, 0 0 12px #9bff9b;
+}
+
+.buttons.button-klick-flash {
+    transform: translateY(1px) scale(0.98);
+    box-shadow: 0 0 0 rgba(0, 0, 0, 0.0);
+    transition: transform 0.08s ease, background-color 0.08s ease, box-shadow 0.08s ease, color 0.08s ease;
+}
+
+.buttons.button-klick-play {
+    background-color: #2fa44a;
+    color: #ffffff;
+}
+
+.buttons.button-klick-stop {
+    background-color: #b8ea67;
+    color: #1d1600;
+}
+
+.buttons.button-klick-vorwaerts {
+    background-color: #2f7fa4;
+    color: #ffffff;
+}
+
+.midispur > button.buttons[id^="play-button"],
+.audiospur > button.buttons[id^="audio-play-button"] {
+    background: #2fa44a !important;
+    color: #ffffff;
+}
+
+.buttons.button-klick-zurueck {
+    background: linear-gradient(to top, #ca8e8e, #f7b7b7) !important;
+    color: #3f1717 !important;
+    border-color: black;
+}
+
+.buttons.button-klick-aufnahme {
+    background-color: #bf2f2f;
+    color: #ffffff;
+}
+
+.buttons.button-klick-loeschen {
+    background-color: #7e2a2a;
+    color: #ffffff;
+}
+
+.buttons.button-klick-standard {
+    background-color: #8e5e5e;
+    color: #ffffff;
+}
+
+.volume-regler {
+    writing-mode: horizontal-lr;
+    height: 30px;
+    width: auto;
+    background-color: transparent;
+    border: none;
+    box-sizing: border-box;
+}            
+
+.spur-reglerblock {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+    gap: 3px;
+    min-width: 184px;
+    padding-right: 56px;
+    position: relative;
+    box-sizing: border-box;
+}
+
+.spur-reglerblock .volume-regler,
+.spur-reglerblock .panorama-regler {
+    margin: 0;
+    position: relative;
+    z-index: 2;
+}
+
+.spur-reglerblock .volume-regler {
+    width: 120px;
+}
+
+.spur-reglerblock .panorama-regler {
+    width: 60px;
+    margin-left: 30px;
+}
+
+.midispur .spur-reglerblock .range-wert-skala,
+.audiospur .spur-reglerblock .range-wert-skala {
+    position: absolute;
+    right: 2px;
+    left: auto;
+    transform: none;
+    min-width: 56px;
+    height: 18px;
+    font-size: 0.68em;
+    font-weight: 800;
+    line-height: 1.1;
+    padding: 0 4px;
+    opacity: 0.95;
+    background-color: rgba(243, 222, 222, 0.9);
+    border-color: #2e1717;
+    color: #2a0f0f;
+    z-index: 1;
+    pointer-events: none;
+}
+
+.midispur .spur-reglerblock .range-wert-skala:nth-of-type(1),
+.audiospur .spur-reglerblock .range-wert-skala:nth-of-type(1) {
+    top: 5px;
+}
+
+.midispur .spur-reglerblock .range-wert-skala:nth-of-type(2),
+.audiospur .spur-reglerblock .range-wert-skala:nth-of-type(2) {
+    bottom: 5px;
+}
+
+.panorama-regler {
+    writing-mode: horizontal-lr;
+    height: 22px;
+    width: auto;
+    background-color: transparent;
+    border: none;
+    box-sizing: border-box;
+}
+
+.volume-regler::-webkit-slider-runnable-track,
+.panorama-regler::-webkit-slider-runnable-track {
+    border: 1px solid #000000;
+    background: transparent;
+}
+
+.volume-regler::-moz-range-track,
+.panorama-regler::-moz-range-track {
+    border: 1px solid #000000;
+    background: transparent;
+}
+
+.anzeige {
+    width: auto;
+    height: 30px;
+    background-color: #472424; 
+    border: black solid 2px; 
+    color: white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.92em;
+    font-weight: bold;
+}   
+
+#statusspur1,
+#statusspur2,
+#statusspur3,
+#statusspur4,
+#statusaudiospur1,
+#statusaudiospur2 {
+    width: 132px;
+    min-width: 132px;
+    text-align: center;
+    box-sizing: border-box;
+}
+
+#anzeigespur1,
+#anzeigespur2,
+#anzeigespur3,
+#anzeigespur4 {
+    width: 150px;
+    min-width: 150px;
+    max-width: 150px;
+    text-align: left;
+    justify-content: flex-start;
+    padding: 0 8px;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    box-sizing: border-box;
+}
+
+#anzeigeaudiospur1,
+#anzeigeaudiospur2 {
+    width: 150px;
+    min-width: 150px;
+    max-width: 150px;
+    text-align: left;
+    justify-content: flex-start;
+    padding: 0 8px;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    box-sizing: border-box;
+}
+
+.anzeige[data-status="leer"] {
+    background-color: #5c4a4a;
+}
+
+.anzeige[data-status="geladen"] {
+    background-color: #3d5c7a;
+}
+
+.anzeige[data-status="spielt"] {
+    background-color: #1f8f3a;
+}
+
+.anzeige[data-status="gestoppt"] {
+    background-color: #d4b11f;
+    color: #1d1600;
+}
+
+.anzeige[data-status="aufnahme-an"] {
+    background-color: #9a2f2f;
+}
+
+.anzeige[data-status="aufnahme-aus"] {
+    background-color: #6a5577;
+}
+
+.anzeige[data-status="vorwaerts"] {
+    background-color: #326f7a;
+}
+
+.anzeige[data-status="zurueck"] {
+    background-color: #5c5f9b;
+}
+
+.anzeige[data-status="gespeichert"] {
+    background-color: #4f7a32;
+}
+
+.waveform-canvas {
+    width: 100%;
+    height: 56px;
+    border: 2px solid #271414;
+    background: linear-gradient(to bottom, #2f1d1d, #201212);
+    border-radius: 4px;
+    box-sizing: border-box;
+    display: block;
+}
+
+.audio-fenster-mit-zeit {
+    position: relative;
+    width: auto;
+    min-width: 0;
+    max-width: none;
+    flex: 1 1 auto;
+    margin-left: auto;
+    height: 56px;
+}
+
+.spur-fenster-wrapper {
+    position: relative;
+}
+
+.midi-fenster-wrapper {
+    width: auto;
+    min-width: 0;
+    max-width: none;
+    position: relative;
+    flex: 1 1 auto;
+    margin-left: auto;
+    height: 52px;
+}
+
+.midi-fenster-stack {
+    order: 15;
+    width: auto;
+    min-width: 0;
+    max-width: none;
+    flex: 1 1 auto;
+    margin-left: auto;
+    position: relative;
+    height: 52px;
+}
+
+.midi-fenster-stack > .midi-fenster-wrapper {
+    width: 100%;
+    margin-left: 0;
+    height: 52px;
+}
+
+.midi-fenster-stack-mit-take {
+    height: 52px;
+}
+
+.midi-fenster-stack-mit-take > .midi-fenster-wrapper-mit-take {
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    height: 26px;
+}
+
+.midi-fenster-stack-mit-take > .midi-fenster-wrapper-mit-take > .midi-fenster {
+    height: 26px;
+}
+
+.midi-take-label,
+.midi-original-label {
+    position: absolute;
+    z-index: 6;
+    height: 16px;
+    padding: 0 5px;
+    border-radius: 3px;
+    font-size: 0.68em;
+    font-weight: bold;
+    line-height: 16px;
+    pointer-events: none;
+}
+
+.midi-take-label {
+    top: 2px;
+    right: 4px;
+    border: 1px solid #6b2d82;
+    background: #ecd7f7;
+    color: #4a175e;
+}
+
+.midi-original-label {
+    right: 4px;
+    bottom: 2px;
+    border: 1px solid #286737;
+    background: #d4f1dc;
+    color: #1d5f2c;
+}
+
+.midi-aufnahme-take {
+    position: absolute;
+    top: 0;
+    left: 0;
+    height: 26px;
+    z-index: 2;
+}
+
+.midi-take-button {
+    min-height: 20px;
+    padding: 1px 5px;
+    font-size: 0.72em;
+}
+
+.midi-aufnahme-take-canvas {
+    display: block;
+    width: 100%;
+}
+
+.midi-fenster.midi-aufnahme-take-canvas {
+    height: 26px;
+}
+
+.midi-fenster {
+    width: 100%;
+    height: 52px;
+    min-width: 0;
+    flex: 1 1 auto;
+    border: 2px solid #271414;
+    background: linear-gradient(to bottom, #2a212f, #17111c);
+    border-radius: 4px;
+    box-sizing: border-box;
+}
+
+.fenster-loeschen-button {
+    position: absolute;
+    top: 2px;
+    left: 2px;
+    width: 16px;
+    min-width: 16px;
+    height: 16px;
+    padding: 0;
+    border: 1px solid #8f3a3a;
+    border-radius: 3px;
+    background: #ffb3b3;
+    color: #5b0f0f;
+    font-size: 11px;
+    line-height: 1;
+    font-weight: bold;
+    cursor: pointer;
+    z-index: 3;
+}
+
+.fenster-loeschen-button:hover {
+    background: #ff9d9d;
+    color: #3f0707;
+}
+
+.midi-fenster-wrapper > .fenster-loeschen-button {
+    width: 18px;
+    min-width: 18px;
+    height: 18px;
+    border: 1px solid #226b32;
+    border-radius: 50%;
+    background: #b9efc4;
+    color: #1e7a32;
+    font-size: 12px;
+    line-height: 14px;
+}
+
+.midi-fenster-wrapper > .fenster-loeschen-button:hover {
+    background: #8fe5a0;
+    color: #145523;
+}
+
+.fenster-loeschabfrage {
+    position: absolute;
+    top: 2px;
+    left: 22px;
+    display: none;
+    align-items: center;
+    gap: 5px;
+    padding: 2px 6px;
+    height: 21px;
+    border: 1px solid #8f3a3a;
+    border-radius: 3px;
+    background: rgba(255, 230, 230, 0.94);
+    color: #5b0f0f;
+    font-size: 13px;
+    line-height: 1;
+    white-space: nowrap;
+    z-index: 4;
+}
+
+.fenster-loeschabfrage.sichtbar {
+    display: inline-flex;
+}
+
+.temporare-midi-aktionen {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+}
+
+.fenster-loeschabfrage-button {
+    min-width: 24px;
+    height: 19px;
+    padding: 0 5px;
+    border: 1px solid #8f3a3a;
+    border-radius: 2px;
+    background: #ffd7d7;
+    color: #4a0a0a;
+    font-size: 12px;
+    line-height: 1;
+    cursor: pointer;
+}
+
+.fenster-loeschabfrage-button:hover {
+    background: #ffb6b6;
+}
+
+.eingangs-pegel {
+    width: 10px;
+    height: 52px;
+    flex: 0 0 10px;
+    margin-right: var(--spur-fenster-pegel-abstand);
+    border: 2px solid #163316;
+    background: linear-gradient(to bottom, #0f150f, #1a201a);
+    border-radius: 3px;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    overflow: hidden;
+}
+
+.eingangs-pegel-fuellung {
+    width: 100%;
+    height: 0%;
+    background: linear-gradient(to top, #13a13b, #61ee84);
+    transition: height 80ms linear;
+}
+
+.spur-mute-solo {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    flex: 0 0 auto;
+}
+
+.spur-mute-button,
+.spur-solo-button {
+    width: 22px;
+    min-width: 22px;
+    height: 22px;
+    padding: 0;
+    font-size: 0.78em;
+    line-height: 1;
+}
+
+.spur-mute-button[data-muted="true"] {
+    background: #bf2f2f;
+    color: #ffffff;
+}
+
+.spur-solo-button[aria-pressed="true"] {
+    background: #f0c12e;
+    color: #291d00;
+}
+
+.zeitanzeige {
+    position: absolute;
+    right: 6px;
+    bottom: 5px;
+    min-width: 112px;
+    height: 20px;
+    background-color: rgba(16, 10, 10, 0.75);
+    border: 1px solid #6f5d1b;
+    color: #fff8d0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.78em;
+    font-weight: bold;
+    padding: 0 6px;
+    box-sizing: border-box;
+    border-radius: 3px;
+    pointer-events: none;
+}
+
+.metronome-tempo-regler {
+    width: 100px;
+    accent-color: #7e2a2a;
+}
+
+.range-wert-skala {
+    min-width: 32px;
+    height: 20px;
+    padding: 0 5px;
+    margin-left: 2px;
+    border: 1px solid #2e1717;
+    background-color: #f3dede;
+    color: #2a0f0f;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.68em;
+    font-weight: bold;
+    line-height: 1;
+    box-sizing: border-box;
+}
+
+#metronomeToggleButton[data-active="false"] {
+    background-color: #cb0d0d;
+    color: #ffffff;
+}
+
+#metronomeToggleButton[data-active="true"] {
+    background-color: #2fa44a;
+    color: #ffffff;
+}
+
+#metronomeToggleButton[data-active="false"]:hover {
+    background-color: #9a3838;
+}
+
+#metronomeToggleButton[data-active="true"]:hover {
+    background-color: #3ab156;
+}
+
+@media (max-width: 900px) {
+    #midi-out-box {
+        flex-wrap: nowrap;
+        overflow-x: auto;
+    }
+
+    #synth-spursteuerung-box,
+    #synth-einstellungen-box {
+        row-gap: 0;
+        flex-wrap: nowrap;
+        overflow-x: auto;
+    }
+
+    #synth-einstellungen-links,
+    #synth-einstellungen-rechts {
+        flex: 0 0 auto;
+    }
+
+    #synth-einstellungen-rechts {
+        gap: 9px;
+        transform: translateX(42px);
+    }
+
+    #synth-einstellungen-rechts .bereich-trenner {
+        position: relative;
+        padding-left: 7px;
+        margin-left: 8px;
+    }
+
+    #synth-einstellungen-rechts .bereich-trenner::before {
+        left: -7px;
+        top: -4px;
+        bottom: -4px;
+        width: 2px;
+    }
+
+    #synth-einstellungen-box label {
+        padding: 1px 5px;
+    }
+
+    #synth-einstellungen-rechts .buttons + .buttons {
+        margin-left: 6px;
+    }
+
+    #synth-spursteuerung-box label,
+    #synth-einstellungen-box label {
+        width: auto;
+        font-size: 0.8em;
+    }
+
+    .spur-synth-gruppe {
+        height: 30px;
+        padding: 0 2px;
+        gap: 2px;
+        margin-right: 4px;
+    }
+
+    .spur-synth-gruppe label,
+    .spur-synth-titel,
+    .spur-synth-wert,
+    .spur-synth-select {
+        font-size: 0.62em;
+    }
+
+    .spur-synth-gruppe .synth-volume-regler {
+        width: 52px;
+    }
+
+    .synth-control-select.spur-synth-oktave-select {
+        min-width: 30px;
+        max-width: 30px;
+        width: 30px;
+        flex: 0 0 30px;
+    }
+
+    .synth-control-select.spur-synth-select {
+        min-width: 27px !important;
+        max-width: 27px !important;
+        width: 27px !important;
+        flex: 0 0 27px;
+    }
+
+    .midi-programm-select {
+        min-width: 74px;
+        width: 74px;
+    }
+
+    .midi-bank-select {
+        min-width: 58px;
+        width: 58px;
+    }
+
+    .synth-volume-regler {
+        width: 95px;
+    }
+
+    .synth-oktave-regler {
+        width: 80px;
+    }
+
+    .synth-control-select {
+        min-width: 62px;
+        width: auto;
+    }
+
+    #synth-einstellungen-box .buttons,
+    #synth-einstellungen-box .anzeige {
+        width: auto;
+    }
+
+    .midispur {
+        min-height: 0;
+        height: auto;
+        flex-wrap: nowrap;
+        overflow-x: hidden;
+        
+    }
+    .audiospur {
+    min-height: 0;
+    height: auto;
+    flex-wrap: nowrap;
+    row-gap: 0;
+    overflow-x: hidden;
+    }
+
+    .buttons {
+        height: 32px;
+        font-size: 0.9em;
+    }
+    .volume-regler {
+        height: 28px;
+    }
+    .panorama-regler {
+        height: 24px;
+    }   
+    .anzeige {
+        height: 28px;
+        font-size: 0.9em;
+    }
+}
+
+
+
+
+
+/* Audio-Event-Bearbeitung (Popup) */
+.audio-edit-overlay { position: fixed; inset: 0; background: rgba(0,0,0,.6); z-index: 10000; display: flex; align-items: center; justify-content: center; }
+.audio-edit-popup { background: #2b2b2b; color: #eee; border-radius: 10px; padding: 14px; width: min(680px, 96vw); max-height: 96vh; overflow: auto; font-family: sans-serif; }
+.audio-edit-popup h3 { margin: 0 0 8px; font-size: 18px; }
+.audio-edit-vorschau { width: 100%; height: 90px; border-radius: 4px; }
+.audio-edit-gesamt { font-size: 13px; margin: 4px 0 8px; color: #bbb; }
+.audio-edit-zeile { display: flex; align-items: center; gap: 8px; margin: 8px 0; }
+.audio-edit-label { width: 90px; font-weight: bold; flex: none; }
+.audio-edit-wert { min-width: 110px; text-align: center; flex: none; }
+.audio-edit-zeile input[type=range] { flex: 1 1 auto; min-width: 0; height: 44px; }
+.audio-edit-popup button { min-height: 48px; min-width: 48px; padding: 0 12px; font-size: 16px; border-radius: 8px; border: 1px solid #666; background: #444; color: #fff; touch-action: manipulation; }
+.audio-edit-popup button:active { background: #666; }
+.audio-edit-aktionen { justify-content: flex-end; margin-top: 14px; }
+.audio-edit-popup .audio-edit-ok { background: #2e7d32; border-color: #4caf50; font-weight: bold; }
+
+.audio-edit-spalten { justify-content: space-around; }
+.audio-edit-spalte { display: flex; flex-direction: column; align-items: center; gap: 8px; }
+.audio-edit-spalte .audio-edit-label { width: auto; }
+.audio-edit-spalte .audio-edit-wert { min-width: 64px; font-size: 28px; background: #111; border-radius: 6px; padding: 6px 0; }
+
+.audio-edit-popup button { user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }

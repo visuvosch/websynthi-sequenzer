@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sequenzer Start</title>
+    <style>
+        body {
+            margin: 0;
+            min-height: 100vh;
+            display: grid;
+            place-items: center;
+            font-family: Arial, sans-serif;
+            background: linear-gradient(135deg, #f8e0e0, #e9f0ff);
+            color: #1a1a1a;
+        }
+
+        main {
+            width: min(90%, 700px);
+            background: #ffffff;
+            border: 2px solid #222;
+            border-radius: 12px;
+            padding: 2rem;
+            box-shadow: 0 12px 24px rgba(0, 0, 0, 0.15);
+            text-align: center;
+        }
+
+        h1 {
+            margin-top: 0;
+            font-size: 2rem;
+        }
+
+        p {
+            line-height: 1.5;
+        }
+
+        a {
+            display: inline-block;
+            margin-top: 1rem;
+            padding: 0.8rem 1.2rem;
+            border: 2px solid #222;
+            border-radius: 8px;
+            background: #f0b2b2;
+            color: #111;
+            text-decoration: none;
+            font-weight: 700;
+        }
+
+        
+        a:hover {
+            background: #e89a9a;
+        }
+        button:hover {
+            background: #e89a9a;
+        }
+    
+        button {
+            margin-top: 1rem;
+            padding: 0.8rem 1.2rem;
+            border: 2px solid #222;
+            border-radius: 8px;
+            background: #f0b2b2;
+            color: #111;
+            font-weight: 700;
+            cursor: pointer;
+        }
+    
+    </style>
+</head>
+<body>
+      <main>
+        <h1>WEB-Sequenzer 1.0</h1>
+        <!-- <p>Dieser Link führt direkt zum Sequenzer</p> -->
+        
+        <a href="midimixer1.html">Sequenzer öffnen</a>
+        <!-- <script>
+            if (window.MidiMixerAndroid) {
+                document.getElementById("android-diagnose-version").hidden = false;
+            }
+        </script> -->
+    
+        <a href="mixer-info.html">Info öffnen</a>
+        
+        <button type="button" onclick="abbruch()">Abbruch</button>
+          
+    </main>
+        
+    <footer><div class="fussnotenfeld">
+     <p>&copy;VSCH60435FfM2026</p>
+     </div></footer>
+    
+    
+    
+    <!-- <footer>
+        <a href="Fussnote1.html">Copyright 2026</a>         
+    </footer> -->
+            <script>
+              function abbruch() {
+                  if (window.close) {
+                      window.close();
+                  }
+              }
+            </script> 
+</body>
+</html> 

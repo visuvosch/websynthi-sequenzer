@@ -1,0 +1,234 @@
+﻿html { zoom: 0.8; }
+body {
+    margin: 0;
+    padding: 0;
+    font-family: Arial, sans-serif;
+    background: linear-gradient(160deg, #d96d6d, #e99898);
+    color: #f4ebeb;
+}
+
+.aufnahme-layout {
+    min-height: 100vh;
+    box-sizing: border-box;
+    padding: 14px;
+}
+
+.aufnahme-kopf h1 {
+    margin: 0;
+    font-size: 1.35rem;
+}
+
+.aufnahme-kopf p {
+    margin: 4px 0 0;
+    color: #d9c5c5;
+    font-size: 0.92rem;
+}
+
+.aufnahme-steuerung {
+    margin-top: 8px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.aufnahme-select {
+    height: 28px;
+    border: 2px solid #6a4545;
+    background: #2b1f1f;
+    color: #f4ebeb;
+    border-radius: 5px;
+    padding: 0 6px;
+}
+
+.aufnahme-zoom-regler {
+    width: 130px;
+    accent-color: #f0d25e;
+}
+
+.aufnahme-wiederholung {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0;
+    padding: 2px 8px 5px;
+    border: 1px solid #6a4545;
+    border-radius: 5px;
+}
+
+.aufnahme-wiederholung legend {
+    padding: 0 4px;
+    font-size: 0.8rem;
+    font-weight: 700;
+}
+
+.aufnahme-wiederholung-aktiv,
+.aufnahme-wiederholung-position {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    white-space: nowrap;
+    font-size: 0.82rem;
+}
+
+.aufnahme-wiederholung-aktiv input {
+    accent-color: #f0d25e;
+}
+
+.aufnahme-wiederholung-position input {
+    width: 88px;
+    accent-color: #f0d25e;
+}
+
+.aufnahme-wiederholung-position output {
+    min-width: 38px;
+    font-variant-numeric: tabular-nums;
+}
+
+.aufnahme-status {
+    border: 1px solid #6a4545;
+    background: #251919;
+    border-radius: 5px;
+    padding: 3px 6px;
+    font-size: 0.84rem;
+}
+
+.aufnahme-button {
+    height: 28px;
+    border: 2px solid #6a4545;
+    background: #9b1616;
+    color: #f4ebeb;
+    border-radius: 5px;
+    padding: 0 10px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.aufnahme-button:hover {
+    background: #4a3030;
+}
+
+.aufnahme-alle-steuerung {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.aufnahme-raster {
+    margin-top: 12px;
+    position: relative;
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 10px;
+}
+
+.aufnahme-cursor-overlay {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 5;
+}
+
+.aufnahme-cursor-linie {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    width: 0;
+    border-left: 2px solid #fff16a;
+    box-shadow: 0 0 10px #fff59a;
+    will-change: transform;
+}
+
+.aufnahme-spur {
+    border: 2px solid #5d3636;
+    border-radius: 8px;
+    background: linear-gradient(to right, #2a1b1b, #3a2424);
+    padding: 8px;
+    position: relative;
+    z-index: 1;
+}
+
+.aufnahme-spur.aktiv {
+    border-color: #f4df6b;
+    box-shadow: 0 0 10px #f4df6b66;
+}
+
+.aufnahme-spur-kopf {
+    font-weight: 700;
+    font-size: 0.9rem;
+    margin-bottom: 6px;
+    color: #fff0b5;
+}
+
+.aufnahme-spur-scroll {
+    width: 100%;
+    overflow-x: auto;
+    overflow-y: hidden;
+    position: relative;
+    border: 2px solid #271414;
+    border-radius: 4px;
+    background-color: #060606;
+    background-image:
+        repeating-linear-gradient(to right, #303030 0 1px, transparent 1px 6px),
+        repeating-linear-gradient(to right, #8b8b8b 0 1px, transparent 1px 24px),
+        repeating-linear-gradient(to right, #f2f2f2 0 1px, transparent 1px 96px);
+}
+
+.aufnahme-wiederholung-overlay {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    display: none;
+    background: rgba(128, 128, 128, 0.45);
+    pointer-events: none;
+    z-index: 2;
+}
+
+.aufnahme-canvas {
+    width: auto;
+    height: 52px;
+    display: block;
+    border: 0;
+    border-radius: 0;
+    box-sizing: border-box;
+    background: #000;
+}
+
+#aufnahme-audiofenster1,
+#aufnahme-audiofenster2 {
+    cursor: pointer;
+    touch-action: manipulation;
+}
+
+body.aufnahme-kompakt .aufnahme-raster {
+    gap: 7px;
+}
+
+body.aufnahme-kompakt .aufnahme-spur {
+    padding: 6px;
+}
+
+body.aufnahme-kompakt .aufnahme-spur-kopf {
+    font-size: 0.84rem;
+    margin-bottom: 4px;
+}
+
+body.aufnahme-kompakt .aufnahme-canvas {
+    height: 38px;
+}
+
+@media (max-width: 640px) {
+    .aufnahme-layout {
+        padding: 10px;
+    }
+
+    .aufnahme-steuerung {
+        gap: 8px;
+    }
+
+    .aufnahme-canvas {
+        height: 48px;
+    }
+}

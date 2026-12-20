@@ -1,0 +1,647 @@
+﻿<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hüllkurven-Bearbeitung</title>
+    <style>
+    html { zoom: 0.8; }
+        * {
+            box-sizing: border-box;
+        }
+
+        html,
+        body {
+            margin: 0;
+            height: 100%;
+            background: linear-gradient(to right, #e26565, #f7b7b7);
+            color: #efefef;
+            font-family: "Trebuchet MS", "Segoe UI", sans-serif;
+        }
+
+        body {
+            display: flex;
+            flex-direction: column;
+            min-height: 100%;
+        }
+
+        .kopf {
+            padding: 12px 16px;
+            background: linear-gradient(180deg, #c97878 0%, #b45c5c 100%);
+            border-bottom: 2px solid #8f4747;
+        }
+
+        .titel {
+            margin: 0 0 4px 0;
+            font-size: 1.15rem;
+            color: #f8f8f8;
+        }
+
+        .untertitel {
+            margin: 0;
+            font-size: 0.82rem;
+            color: #f1dede;
+        }
+
+        .panels {
+            flex: 1;
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            grid-auto-rows: minmax(0, 1fr);
+            gap: 14px;
+            padding: 14px;
+            overflow: auto;
+        }
+
+        @media (max-width: 760px) {
+            .panels {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .panel {
+            background: linear-gradient(180deg, #b45c5c 0%, #9e4c4c 100%);
+            border: 1px solid #7a3a3a;
+            border-radius: 12px;
+            padding: 10px 12px 14px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            min-height: 260px;
+        }
+
+        .panel-kopf {
+            display: flex;
+            align-items: baseline;
+            justify-content: space-between;
+            gap: 8px;
+        }
+
+        .panel-titel {
+            font-weight: 700;
+            font-size: 0.98rem;
+            color: #fff3e0;
+        }
+
+        .panel-wellenform {
+            font-size: 0.8rem;
+            color: #ffe9c7;
+            background: rgba(0, 0, 0, 0.22);
+            border-radius: 8px;
+            padding: 2px 8px;
+        }
+
+        .panel-oktave {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            font-size: 0.78rem;
+            color: #ffe9c7;
+        }
+
+        .panel-oktave-select {
+            background: rgba(0, 0, 0, 0.25);
+            color: #fff3e0;
+            border: 1px solid #7a3a3a;
+            border-radius: 6px;
+            padding: 2px 6px;
+            font-weight: 700;
+            font-size: 1.15rem;
+        }
+
+        .panel-oktave-select option {
+            color: #000000;
+            background: #ffffff;
+            font-size: 1.15rem;
+        }
+
+        .panel-canvas-wrapper {
+            position: relative;
+            flex: 1 1 auto;
+            min-height: 110px;
+            background: #241010;
+            border: 1px solid #5c2c2c;
+            border-radius: 8px;
+            overflow: hidden;
+        }
+
+        canvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+        }
+
+        .regler-zeile {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 10px;
+        }
+
+        @media (max-width: 560px) {
+            .regler-zeile {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+        }
+
+        .regler-feld {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            background: rgba(0, 0, 0, 0.16);
+            border-radius: 10px;
+            padding: 6px 8px 8px;
+        }
+
+        .regler-label-zeile {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.74rem;
+            font-weight: 700;
+            color: #ffeedd;
+        }
+
+        .regler-wert {
+            font-variant-numeric: tabular-nums;
+            color: #ffe9a8;
+        }
+
+        /* Grosse, mit dem Finger gut bedienbare Schieberegler */
+        input[type="range"].adsr-regler {
+            appearance: none;
+            -webkit-appearance: none;
+            width: 100%;
+            height: 40px;
+            margin: 0;
+            background: transparent;
+            touch-action: none;
+        }
+
+        input[type="range"].adsr-regler::-webkit-slider-runnable-track {
+            height: 12px;
+            border-radius: 6px;
+            background: linear-gradient(180deg, #7a3a3a, #5c2c2c);
+            border: 1px solid #3d1e1e;
+        }
+
+        input[type="range"].adsr-regler::-moz-range-track {
+            height: 12px;
+            border-radius: 6px;
+            background: linear-gradient(180deg, #7a3a3a, #5c2c2c);
+            border: 1px solid #3d1e1e;
+        }
+
+        input[type="range"].adsr-regler::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 34px;
+            height: 34px;
+            margin-top: -12px;
+            border-radius: 50%;
+            background: radial-gradient(circle at 35% 30%, #ffe9a8, #d98f2f 70%);
+            border: 2px solid #6b3a10;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.4);
+        }
+
+        input[type="range"].adsr-regler::-moz-range-thumb {
+            width: 34px;
+            height: 34px;
+            border-radius: 50%;
+            background: radial-gradient(circle at 35% 30%, #ffe9a8, #d98f2f 70%);
+            border: 2px solid #6b3a10;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.4);
+        }
+
+        .fuss {
+            padding: 6px 16px 10px;
+            font-size: 0.74rem;
+            color: #4a1f1f;
+            background: #f0c6c6;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="kopf">
+        <h1 class="titel">Hüllkurven-Bearbeitung – 4 Web-Synthesizer</h1>
+        <p class="untertitel">Attack, Decay, Sustain und Release je Spur; die tatsächlich gewählte Wellenform wird direkt darunter angezeigt.</p>
+    </div>
+
+    <div class="panels" id="panels"></div>
+
+    <div class="fuss" id="syncInfo">Sync: wird verbunden…</div>
+
+    <script>
+        (function () {
+            "use strict";
+
+            var kanalName = "midimixer-huellkurven-fenster";
+            var trackCount = 4;
+            var kanal = null;
+            var syncInfo = document.getElementById("syncInfo");
+            var panelsContainer = document.getElementById("panels");
+
+            var wellenformNamen = {
+                sine: "Sinus (~)",
+                square: "Rechteck ([])",
+                triangle: "Dreieck (/\\)",
+                sawtooth: "Sägezahn (/|)"
+            };
+
+            var reglerDefinitionen = [
+                { schluessel: "attack", label: "Attack", einheit: "ms", min: 1, max: 2000, standard: 15 },
+                { schluessel: "decay", label: "Decay", einheit: "ms", min: 0, max: 2000, standard: 120 },
+                { schluessel: "sustain", label: "Sustain", einheit: "%", min: 0, max: 100, standard: 70 },
+                { schluessel: "release", label: "Release", einheit: "ms", min: 1, max: 3000, standard: 120 }
+            ];
+
+            var spuren = [];
+            for (var i = 0; i < trackCount; i++) {
+                spuren.push({
+                    index: i,
+                    name: "Spur " + String(i + 1),
+                    wellenform: "sine",
+                    oktave: 0,
+                    huellkurve: { attack: 0.015, decay: 0.12, sustain: 0.7, release: 0.12 },
+                    canvas: null,
+                    wellenformAnzeige: null,
+                    oktaveSelect: null,
+                    regler: {}
+                });
+            }
+
+            function huellkurveZuAnzeige(huellkurve) {
+                return {
+                    attack: Math.round(huellkurve.attack * 1000),
+                    decay: Math.round(huellkurve.decay * 1000),
+                    sustain: Math.round(huellkurve.sustain * 100),
+                    release: Math.round(huellkurve.release * 1000)
+                };
+            }
+
+            function anzeigeZuHuellkurve(anzeige) {
+                return {
+                    attack: Math.max(0.001, Number(anzeige.attack) / 1000),
+                    decay: Math.max(0, Number(anzeige.decay) / 1000),
+                    sustain: Math.max(0, Math.min(1, Number(anzeige.sustain) / 100)),
+                    release: Math.max(0.001, Number(anzeige.release) / 1000)
+                };
+            }
+
+            function erzeugePanel(spur) {
+                var panel = document.createElement("div");
+                panel.className = "panel";
+
+                var kopf = document.createElement("div");
+                kopf.className = "panel-kopf";
+
+                var titel = document.createElement("span");
+                titel.className = "panel-titel";
+                titel.textContent = spur.name;
+
+                var wellenformAnzeige = document.createElement("span");
+                wellenformAnzeige.className = "panel-wellenform";
+                wellenformAnzeige.textContent = wellenformNamen[spur.wellenform] || spur.wellenform;
+                spur.wellenformAnzeige = wellenformAnzeige;
+
+                var oktaveWrap = document.createElement("div");
+                oktaveWrap.className = "panel-oktave";
+
+                var oktaveLabel = document.createElement("span");
+                oktaveLabel.textContent = "Oktave";
+
+                var oktaveSelect = document.createElement("select");
+                oktaveSelect.className = "panel-oktave-select";
+                oktaveSelect.setAttribute("aria-label", spur.name + " Oktave");
+                oktaveSelect.title = "Oktave: ⇊=-2, ↓=-1, 0=0, ↑=+1, ⇈=+2";
+                [["-2", "⇊"], ["-1", "↓"], ["0", "0"], ["1", "↑"], ["2", "⇈"]].forEach(function (paar) {
+                    var option = document.createElement("option");
+                    option.value = paar[0];
+                    option.textContent = paar[1];
+                    oktaveSelect.appendChild(option);
+                });
+                oktaveSelect.value = String(spur.oktave);
+                oktaveSelect.addEventListener("change", function () {
+                    var wert = Math.round(Number(oktaveSelect.value));
+                    spur.oktave = Math.max(-2, Math.min(2, Number.isFinite(wert) ? wert : 0));
+                    sendeOktaveAenderung(spur);
+                });
+                spur.oktaveSelect = oktaveSelect;
+                oktaveWrap.appendChild(oktaveLabel);
+                oktaveWrap.appendChild(oktaveSelect);
+
+                kopf.appendChild(titel);
+                kopf.appendChild(oktaveWrap);
+                kopf.appendChild(wellenformAnzeige);
+                panel.appendChild(kopf);
+
+                var canvasWrapper = document.createElement("div");
+                canvasWrapper.className = "panel-canvas-wrapper";
+                var canvas = document.createElement("canvas");
+                canvasWrapper.appendChild(canvas);
+                panel.appendChild(canvasWrapper);
+                spur.canvas = canvas;
+
+                var reglerZeile = document.createElement("div");
+                reglerZeile.className = "regler-zeile";
+
+                reglerDefinitionen.forEach(function (def) {
+                    var feld = document.createElement("div");
+                    feld.className = "regler-feld";
+
+                    var labelZeile = document.createElement("div");
+                    labelZeile.className = "regler-label-zeile";
+
+                    var label = document.createElement("span");
+                    label.textContent = def.label;
+
+                    var wertAnzeige = document.createElement("span");
+                    wertAnzeige.className = "regler-wert";
+
+                    labelZeile.appendChild(label);
+                    labelZeile.appendChild(wertAnzeige);
+
+                    var regler = document.createElement("input");
+                    regler.type = "range";
+                    regler.className = "adsr-regler";
+                    regler.min = String(def.min);
+                    regler.max = String(def.max);
+                    regler.step = "1";
+                    regler.value = String(def.standard);
+                    regler.setAttribute("aria-label", spur.name + " " + def.label);
+
+                    feld.appendChild(labelZeile);
+                    feld.appendChild(regler);
+                    reglerZeile.appendChild(feld);
+
+                    spur.regler[def.schluessel] = { input: regler, wertAnzeige: wertAnzeige, einheit: def.einheit };
+
+                    regler.addEventListener("input", function () {
+                        wertAnzeige.textContent = regler.value + def.einheit;
+                        var anzeigeWerte = huellkurveZuAnzeige(spur.huellkurve);
+                        anzeigeWerte[def.schluessel] = Number(regler.value);
+                        spur.huellkurve = anzeigeZuHuellkurve(anzeigeWerte);
+                        zeichnePanel(spur);
+                        sendeEnvelopeAenderung(spur);
+                    });
+                });
+
+                panel.appendChild(reglerZeile);
+                return panel;
+            }
+
+            function aktualisiereReglerAnzeige(spur) {
+                var anzeigeWerte = huellkurveZuAnzeige(spur.huellkurve);
+                reglerDefinitionen.forEach(function (def) {
+                    var eintrag = spur.regler[def.schluessel];
+                    if (!eintrag) {
+                        return;
+                    }
+                    var wert = anzeigeWerte[def.schluessel];
+                    eintrag.input.value = String(wert);
+                    eintrag.wertAnzeige.textContent = String(wert) + eintrag.einheit;
+                });
+            }
+
+            function carrierWert(wellenform, phase) {
+                switch (wellenform) {
+                    case "square":
+                        return phase < 0.5 ? 1 : -1;
+                    case "sawtooth":
+                        return 2 * phase - 1;
+                    case "triangle":
+                        return (2 * Math.abs(2 * (phase - Math.floor(phase + 0.5)))) - 1;
+                    default:
+                        return Math.sin(2 * Math.PI * phase);
+                }
+            }
+
+            function envelopeWertZuZeit(huellkurve, sustainDauer, t) {
+                var attack = Math.max(0.001, huellkurve.attack);
+                var decay = Math.max(0, huellkurve.decay);
+                var sustain = Math.max(0, Math.min(1, huellkurve.sustain));
+                var release = Math.max(0.001, huellkurve.release);
+
+                if (t < attack) {
+                    return t / attack;
+                }
+                t -= attack;
+                if (t < decay) {
+                    return decay > 0 ? (1 - (1 - sustain) * (t / decay)) : sustain;
+                }
+                t -= decay;
+                if (t < sustainDauer) {
+                    return sustain;
+                }
+                t -= sustainDauer;
+                if (t < release) {
+                    return sustain * (1 - (t / release));
+                }
+                return 0;
+            }
+
+            function zeichnePanel(spur) {
+                var canvas = spur.canvas;
+                if (!canvas) {
+                    return;
+                }
+
+                var breiteCss = canvas.clientWidth || canvas.parentElement.clientWidth || 260;
+                var hoeheCss = canvas.clientHeight || canvas.parentElement.clientHeight || 130;
+                if (canvas.width !== breiteCss || canvas.height !== hoeheCss) {
+                    canvas.width = breiteCss;
+                    canvas.height = hoeheCss;
+                }
+
+                var ctx = canvas.getContext("2d");
+                var w = canvas.width;
+                var h = canvas.height;
+                ctx.clearRect(0, 0, w, h);
+
+                var huellkurve = spur.huellkurve;
+                var sustainDauer = 0.45;
+                var gesamtDauer = Math.max(0.05, huellkurve.attack + huellkurve.decay + sustainDauer + huellkurve.release);
+                var zyklen = 10;
+                var zyklusDauer = gesamtDauer / zyklen;
+                var midY = h / 2;
+                var amplitude = h * 0.4;
+
+                // Wellenform, in ihrer Amplitude durch die Huellkurve geformt.
+                ctx.beginPath();
+                for (var x = 0; x <= w; x++) {
+                    var t = (x / w) * gesamtDauer;
+                    var env = envelopeWertZuZeit(huellkurve, sustainDauer, t);
+                    var phase = (t % zyklusDauer) / zyklusDauer;
+                    var wert = carrierWert(spur.wellenform, phase) * env;
+                    var y = midY - (wert * amplitude);
+                    if (x === 0) {
+                        ctx.moveTo(x, y);
+                    } else {
+                        ctx.lineTo(x, y);
+                    }
+                }
+                ctx.strokeStyle = "rgba(255, 214, 130, 0.85)";
+                ctx.lineWidth = 1.3;
+                ctx.stroke();
+
+                // Huellkurven-Kontur (oben) als deutliche Ueberlagerung.
+                ctx.beginPath();
+                for (var xo = 0; xo <= w; xo++) {
+                    var to = (xo / w) * gesamtDauer;
+                    var envo = envelopeWertZuZeit(huellkurve, sustainDauer, to);
+                    var yo = midY - (envo * amplitude);
+                    if (xo === 0) {
+                        ctx.moveTo(xo, yo);
+                    } else {
+                        ctx.lineTo(xo, yo);
+                    }
+                }
+                ctx.strokeStyle = "#ffe36b";
+                ctx.lineWidth = 2.2;
+                ctx.stroke();
+
+                // Gespiegelte untere Kontur.
+                ctx.beginPath();
+                for (var xu = 0; xu <= w; xu++) {
+                    var tu = (xu / w) * gesamtDauer;
+                    var envu = envelopeWertZuZeit(huellkurve, sustainDauer, tu);
+                    var yu = midY + (envu * amplitude);
+                    if (xu === 0) {
+                        ctx.moveTo(xu, yu);
+                    } else {
+                        ctx.lineTo(xu, yu);
+                    }
+                }
+                ctx.strokeStyle = "rgba(255, 227, 107, 0.45)";
+                ctx.lineWidth = 1.4;
+                ctx.stroke();
+
+                // Phasenmarker fuer Attack-Ende, Decay-Ende, Release-Start.
+                var marker = [
+                    huellkurve.attack,
+                    huellkurve.attack + huellkurve.decay,
+                    huellkurve.attack + huellkurve.decay + sustainDauer
+                ];
+                ctx.setLineDash([4, 4]);
+                ctx.strokeStyle = "rgba(255, 255, 255, 0.3)";
+                ctx.lineWidth = 1;
+                marker.forEach(function (mt) {
+                    var mx = (mt / gesamtDauer) * w;
+                    ctx.beginPath();
+                    ctx.moveTo(mx, 0);
+                    ctx.lineTo(mx, h);
+                    ctx.stroke();
+                });
+                ctx.setLineDash([]);
+            }
+
+            function zeichneAllePanels() {
+                spuren.forEach(zeichnePanel);
+            }
+
+            function sendeEnvelopeAenderung(spur) {
+                if (!kanal) {
+                    return;
+                }
+                kanal.postMessage({
+                    type: "setEnvelope",
+                    trackIndex: spur.index,
+                    envelope: {
+                        attack: spur.huellkurve.attack,
+                        decay: spur.huellkurve.decay,
+                        sustain: spur.huellkurve.sustain,
+                        release: spur.huellkurve.release
+                    }
+                });
+            }
+
+            function sendeOktaveAenderung(spur) {
+                if (!kanal) {
+                    return;
+                }
+                kanal.postMessage({
+                    type: "setOktave",
+                    trackIndex: spur.index,
+                    oktave: spur.oktave
+                });
+            }
+
+            function uebernehmeSnapshot(daten) {
+                var tracks = Array.isArray(daten.tracks) ? daten.tracks : [];
+                tracks.forEach(function (eintrag) {
+                    var index = Number(eintrag.index);
+                    if (!Number.isInteger(index) || index < 0 || index >= spuren.length) {
+                        return;
+                    }
+                    var spur = spuren[index];
+                    if (typeof eintrag.name === "string" && eintrag.name) {
+                        spur.name = eintrag.name;
+                    }
+                    if (typeof eintrag.wellenform === "string" && eintrag.wellenform) {
+                        spur.wellenform = eintrag.wellenform;
+                        if (spur.wellenformAnzeige) {
+                            spur.wellenformAnzeige.textContent = wellenformNamen[spur.wellenform] || spur.wellenform;
+                        }
+                    }
+                    if (Number.isFinite(Number(eintrag.oktave))) {
+                        spur.oktave = Math.max(-2, Math.min(2, Math.round(Number(eintrag.oktave))));
+                        if (spur.oktaveSelect) {
+                            spur.oktaveSelect.value = String(spur.oktave);
+                        }
+                    }
+                    if (eintrag.huellkurve && typeof eintrag.huellkurve === "object") {
+                        spur.huellkurve = {
+                            attack: Number(eintrag.huellkurve.attack) || spur.huellkurve.attack,
+                            decay: Number(eintrag.huellkurve.decay) || spur.huellkurve.decay,
+                            sustain: Number.isFinite(Number(eintrag.huellkurve.sustain)) ? Number(eintrag.huellkurve.sustain) : spur.huellkurve.sustain,
+                            release: Number(eintrag.huellkurve.release) || spur.huellkurve.release
+                        };
+                        aktualisiereReglerAnzeige(spur);
+                    }
+                    zeichnePanel(spur);
+                });
+                syncInfo.textContent = "Sync: verbunden";
+            }
+
+            function initialisiereKanal() {
+                if (typeof BroadcastChannel === "undefined") {
+                    syncInfo.textContent = "Sync: BroadcastChannel nicht verfuegbar";
+                    return;
+                }
+
+                kanal = new BroadcastChannel(kanalName);
+                kanal.addEventListener("message", function (event) {
+                    var daten = event && event.data ? event.data : null;
+                    if (!daten || typeof daten.type !== "string" || daten.type !== "snapshot") {
+                        return;
+                    }
+                    uebernehmeSnapshot(daten);
+                });
+
+                kanal.postMessage({ type: "ready" });
+                kanal.postMessage({ type: "requestSnapshot" });
+            }
+
+            function initialisiere() {
+                spuren.forEach(function (spur) {
+                    var panel = erzeugePanel(spur);
+                    panelsContainer.appendChild(panel);
+                    aktualisiereReglerAnzeige(spur);
+                });
+
+                zeichneAllePanels();
+                initialisiereKanal();
+
+                var resizeTimer = 0;
+                window.addEventListener("resize", function () {
+                    if (resizeTimer) {
+                        clearTimeout(resizeTimer);
+                    }
+                    resizeTimer = setTimeout(zeichneAllePanels, 80);
+                });
+            }
+
+            document.addEventListener("DOMContentLoaded", initialisiere);
+        })();
+    </script>
+</body>
+
+</html>

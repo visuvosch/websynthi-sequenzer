@@ -1,0 +1,601 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title><WEB-Sequencer></title>
+    <link rel="stylesheet" href="midimixer1.css">
+</head>
+
+<body>
+<div id="kleinbildschirm-hinweis" role="status" aria-live="polite">
+    <h2>Anzeige zu klein</h2>
+    <p>Der MIDI-Mixer ist fuer Tablet oder Desktop optimiert.</p>
+    <p>Bitte im Querformat auf einem Tablet oder an einem groesseren Bildschirm oeffnen.</p>
+</div>
+    <!-- ------------------------------  1.Container ------------------------------------------- -->
+<div id="grundplatte">
+        <div id="midi-out-box">
+            <label for="midiInSelect">MIDI-Eingang:</label>
+            <select id="midiInSelect" class="midi-out-select"></select>
+            <output id="midiInStatus" class="anzeige">Kein Midi</output>
+            <label for="midiOutSelect">MIDI Ausgang:</label>
+            <select id="midiOutSelect" class="midi-out-select"></select>
+            <output id="midiOutStatus" class="anzeige">Nicht verbunden</output>
+            <span id="midiOutSignalLed" class="signal-led" title="MIDI Out Signal"></span>
+            <button id="midiVerbindenButton" class="buttons" onclick="verbindeWindowsSynth()">Ausgang verbinden</button>
+            <label for="audioOutSelect">Audio-Ausgang:</label>
+            <select id="audioOutSelect" class="midi-out-select"></select>
+            <output id="audioOutStatus" class="anzeige">Standardausgang</output>
+            <label for="audioInSelect">Audio-Eingang (Mikrofon):</label>
+            <select id="audioInSelect" class="midi-out-select"></select>
+            <output id="audioInStatus" class="anzeige">Standardmikrofon</output>
+        </div>
+<!-- ------------------------------  2.Container ------------------------------------------- -->
+        <div id="synth-spursteuerung-box">
+            <div id="synth-einstellungen-links">
+                <div class="spur-synth-gruppe" data-spur-index="0">
+                    <span class="spur-synth-titel">Spur 1</span>
+                    <label for="spurSynthOktave1">Oktave</label>
+                    <select id="spurSynthOktave1" class="synth-control-select spur-synth-oktave-select" title="Oktave: ⇊=-2, ↓=-1, 0=0, ↑=+1, ⇈=+2">
+                        <option value="-2">⇊</option>
+                        <option value="-1">↓</option>
+                        <option value="0" selected>0</option>
+                        <option value="1">↑</option>
+                        <option value="2">⇈</option>
+                    </select>
+                    <label for="spurSynthWellenform1">Wellenform</label>
+                    <select id="spurSynthWellenform1" class="synth-control-select spur-synth-select" title="Wellenform: A=Auto, ~=Sinus, []=Rechteck, /\=Dreieck, /|=Saegezahn">
+                        <option value="auto">A</option>
+                        <option value="sine">~</option>
+                        <option value="square">[]</option>
+                        <option value="triangle">/\</option>
+                        <option value="sawtooth">/|</option>
+                    </select>
+                    <!-- <label for="spurSynthVolume1">Volumen</label>
+                    <input type="range" id="spurSynthVolume1" class="synth-volume-regler" min="0" max="100" value="60" data-ohne-skala="true">
+                    <output id="spurSynthVolumeWert1" class="anzeige spur-synth-wert">60%</output> -->
+                </div>
+                <div class="spur-synth-gruppe" data-spur-index="1">
+                    <span class="spur-synth-titel">Spur 2</span>
+                    <label for="spurSynthOktave2">Oktave</label>
+                    <select id="spurSynthOktave2" class="synth-control-select spur-synth-oktave-select" title="Oktave: ⇊=-2, ↓=-1, 0=0, ↑=+1, ⇈=+2">
+                        <option value="-2">⇊</option>
+                        <option value="-1">↓</option>
+                        <option value="0" selected>0</option>
+                        <option value="1">↑</option>
+                        <option value="2">⇈</option>
+                    </select>
+                    <label for="spurSynthWellenform2">Wellenform</label>
+                    <select id="spurSynthWellenform2" class="synth-control-select spur-synth-select" title="Wellenform: A=Auto, ~=Sinus, []=Rechteck, /\=Dreieck, /|=Saegezahn">
+                        <option value="auto">A</option>
+                        <option value="sine">~</option>
+                        <option value="square">[]</option>
+                        <option value="triangle">/\</option>
+                        <option value="sawtooth">/|</option>
+                    </select>
+                    <!-- <label for="spurSynthVolume2">Volumen</label>
+                    <input type="range" id="spurSynthVolume2" class="synth-volume-regler" min="0" max="100" value="60" data-ohne-skala="true">
+                    <output id="spurSynthVolumeWert2" class="anzeige spur-synth-wert">60%</output> -->
+                </div>
+                <div class="spur-synth-gruppe" data-spur-index="2">
+                    <span class="spur-synth-titel">Spur 3</span>
+                    <label for="spurSynthOktave3">Oktave</label>
+                    <select id="spurSynthOktave3" class="synth-control-select spur-synth-oktave-select" title="Oktave: ⇊=-2, ↓=-1, 0=0, ↑=+1, ⇈=+2">
+                        <option value="-2">⇊</option>
+                        <option value="-1">↓</option>
+                        <option value="0" selected>0</option>
+                        <option value="1">↑</option>
+                        <option value="2">⇈</option>
+                    </select>
+                    <label for="spurSynthWellenform3">Wellenform</label>
+                    <select id="spurSynthWellenform3" class="synth-control-select spur-synth-select" title="Wellenform: A=Auto, ~=Sinus, []=Rechteck, /\=Dreieck, /|=Saegezahn">
+                        <option value="auto">A</option>
+                        <option value="sine">~</option>
+                        <option value="square">[]</option>
+                        <option value="triangle">/\</option>
+                        <option value="sawtooth">/|</option>
+                    </select>
+                    <!-- <label for="spurSynthVolume3">Volumen</label>
+                    <input type="range" id="spurSynthVolume3" class="synth-volume-regler" min="0" max="100" value="60" data-ohne-skala="true">
+                    <output id="spurSynthVolumeWert3" class="anzeige spur-synth-wert">60%</output> -->
+                    <!-- <output id="spurSynthVolumeWert3" class="anzeige spur-synth-wert">60%</output> -->
+                </div>
+                <div class="spur-synth-gruppe" data-spur-index="3">
+                    <span class="spur-synth-titel">Spur 4</span>
+                    <label for="spurSynthOktave4">Oktave</label>
+                    <select id="spurSynthOktave4" class="synth-control-select spur-synth-oktave-select" title="Oktave: ⇊=-2, ↓=-1, 0=0, ↑=+1, ⇈=+2">
+                        <option value="-2">⇊</option>
+                        <option value="-1">↓</option>
+                        <option value="0" selected>0</option>
+                        <option value="1">↑</option>
+                        <option value="2">⇈</option>
+                    </select>
+                    <label for="spurSynthWellenform4">Wellenform</label>
+                    <select id="spurSynthWellenform4" class="synth-control-select spur-synth-select" title="Wellenform: A=Auto, ~=Sinus, []=Rechteck, /\=Dreieck, /|=Saegezahn">
+                        <option value="auto">A</option>
+                        <option value="sine">~</option>
+                        <option value="square">[]</option>
+                        <option value="triangle">/\</option>
+                        <option value="sawtooth">/|</option>
+                    </select>
+                    <!-- <label for="spurSynthVolume4">Volumen</label> -->
+                    <!-- <input type="range" id="spurSynthVolume4" class="synth-volume-regler" min="0" max="100" value="60" data-ohne-skala="true">
+                    <output id="spurSynthVolumeWert4" class="anzeige spur-synth-wert">60%</output> -->
+                </div>
+                <div class="spur-synth-gruppe spur-synth-debug-gruppe" aria-label="Routing Diagnose">
+                    <label for="routingDebugToggle">Routing</label>
+                    <label for="routingDebugToggle" class="synth-inline-checkbox">
+                        <input type="checkbox" id="routingDebugToggle">
+                        Diagnose
+                    </label>
+                    <output id="routingDebugStatus" class="anzeige spur-synth-wert">Routing</output>
+                </div>
+            </div>
+        </div>
+<!-- --------------------------------          3. Container      ------------------------------------------- -->
+        <div id="synth-einstellungen-box">
+            
+            <button type="button" id="klaviatur-fenster-toggle-button" class="buttons" aria-controls="klaviatur-fenster" aria-expanded="false">Klaviatur öffnen</button>
+              
+         
+            <div id="synth-einstellungen-rechts">
+                              
+                <label for="internerSynthMuteButton">Alle Synthisizer</label>
+                <button id="internerSynthMuteButton" class="buttons" onclick="toggleInternerSynthMute()">x</button>
+                <!-- <label for="internerSynthMasterVolumeRegler" class="bereich-trenner">Master:</label> -->
+                <input type="range" id="internerSynthMasterVolumeRegler" class="metronome-volume-regler" min="0" max="100" value="60" step="1" data-ohne-skala="true">
+                <output id="internerSynthMasterVolumeWert" class="anzeige">60%</output>
+                
+                <label for="metronomeCountInSelect">Metronom:</label>
+                <button id="metronomeToggleButton" class="buttons" onclick="toggleMetronom()">x</button>
+                
+                
+                
+                <!-- <label for="metronomeTempoRegler" class="bereich-trenner">Tempo:</label> -->
+                <input type="range" id="metronomeTempoRegler" class="metronome-tempo-regler" min="40" max="240" value="120" step="1" data-ohne-skala="true">
+                <output id="metronomeTempoWert" class="anzeige">120 BPM</output>
+                <label for="metronomeVolumeRegler" class="bereich-trenner">Lautstärke:</label>
+                <input type="range" id="metronomeVolumeRegler" class="metronome-volume-regler" min="0" max="100" value="30" step="1" data-ohne-skala="true">
+                <output id="metronomeVolumeWert" class="anzeige">30%</output>
+                <!-- tton><label for="metronomeCountInSelect">Metronom:</label>
+                <button id="metronomeToggleButton" class="buttons" onclick="toggleMetronom()">x</bu -->
+                <select id="metronomeCountInSelect" class="synth-control-select" aria-label="Vorzähler in Piepsern">
+                    <option value="1">1x</option>
+                    <option value="2">2x</option>
+                    <option value="3">3x</option>
+                    <option value="4" selected>4x</option>
+                    <option value="5">5x</option>
+                    <option value="6">6x</option>
+                    <option value="7">7x</option>
+                    <option value="8">8x</option>
+                    <option value="9">9x</option>
+                    <option value="10">10x</option>
+                    <option value="11">11x</option>
+                    <option value="12">12x</option>
+                    <option value="13">13x</option>
+                    <option value="14">14x</option>
+                    <option value="15">15x</option>
+                    <option value="16">16x</option>
+                </select>
+                <label for="gridSubdivisionSelect" class="bereich-trenner">Raster:</label>
+                <select id="gridSubdivisionSelect" class="synth-control-select" aria-label="Raster-Unterteilung">
+                    <option value="1">1/4</option>
+                    <option value="2">1/8</option>
+                    <option value="4" selected>1/16</option>
+                    <option value="8">1/32</option>
+                    <option value="16">1/64</option>
+                </select>
+                <label for="snapToGridToggle" class="synth-inline-checkbox">
+                    <input type="checkbox" id="snapToGridToggle">
+                    Quantisierung
+                </label>
+                <button id="midiAufnahmeFensterButton" class="buttons bereich-trenner" type="button" onclick="oeffneMidiAufnahmeFenster(-1)">Ubersicht</button>
+                <button id="midiBearbeitungsFensterButton" class="buttons" type="button" onclick="oeffneMidiBearbeitungsFenster()">MIDI-Bearbeitung</button>
+                <button id="huellkurvenFensterButton" class="buttons" type="button" onclick="oeffneHuellkurvenFenster()">Hüllkurve</button>
+            </div>
+        </div>
+
+        <div id="midispur1" class="midispur">  
+            <button  id="spurnummer1" class="buttons">1</button>   
+            <div class="spur-reglerblock">
+                <input type="range"  name="panoramaregler1" 
+                    class="panorama-regler" min="0" max="100"  id="panoramaregler1" value="50">             
+                <input type="range" name="volumenregler1" 
+                    class="volume-regler" min="0" max="100"  id="volumenregler1" value="50"> 
+            </div>
+            <select id="midiKanal1" class="midi-kanal-select" aria-label="MIDI-Kanal Spur 1"></select>
+            <button onclick="zuruckspulenspur1()" id="zuruck-button1" class="buttons" title="Zurück">
+                <svg width="22" height="22" viewBox="0 0 22 22" style="vertical-align:middle"><polygon points="13,5 13,9 18,5 18,17 13,13 13,17 4,11" fill="#3f1717"/></svg>
+            </button>
+                      <button onclick="playspur1()" id="play-button1" class="buttons" title="Play">&#9654;</button>
+                  <button onclick="stopspur1()" id="stop-button1" class="buttons" title="Stop">&#9632;</button>
+                  <button onclick="vorwartsspur1()" id="vorwarts-button1" class="buttons" title="Vorwärts">&#9654;&#9654;</button>   
+                 
+                      <button onclick="aufnahmespur1()"   id="aufnahme1" class="buttons" title="Aufnahme">&#9679;</button>
+                 
+                      <output id="anzeigespur1" class="anzeige"></output>
+                      <output id="statusspur1" class="anzeige">-</output>
+                  <select id="midiBankMsb1" class="midi-bank-select" aria-label="MIDI-Bank Spur 1"></select>
+                  <select id="midiProgramm1" class="midi-programm-select"></select>
+                 
+                 <div class="spur-mute-solo">
+                     <button type="button" id="mute-midi-1" class="buttons spur-mute-button" onclick="toggleMidiMuteSpur(0)" aria-label="Mute MIDI Spur 1">x</button>
+                     <button type="button" id="solo-midi-1" class="buttons spur-solo-button" onclick="toggleSpurSolo('midi', 0)" aria-label="Solo MIDI Spur 1" aria-pressed="false" title="Solo MIDI Spur 1">S</button>
+                 </div>
+                 <div class="eingangs-pegel" aria-label="Eingangspegel MIDI Spur 1"><div id="eingangsPegelMidi1" class="eingangs-pegel-fuellung"></div></div>
+                      <div class="spur-fenster-wrapper midi-fenster-wrapper">
+                          <canvas id="midifenster1" class="midi-fenster" width="220" height="52"></canvas>
+                        <button type="button" class="fenster-loeschen-button" onclick="zeigeLoeschabfrage(this, 'loeschenspur1')" aria-label="Events MIDI Spur 1 loeschen" title="Spur-Events loeschen">●</button>
+                        <div class="fenster-loeschabfrage" aria-hidden="true">
+                            <span>Original löschen?</span>
+                            <button type="button" class="fenster-loeschabfrage-button" onclick="bestaetigeLoeschabfrage(this)">Ja</button>
+                            <button type="button" class="fenster-loeschabfrage-button" onclick="verwerfeLoeschabfrage(this)">Nein</button>
+                        </div>
+                      </div>
+        </div>
+            
+                
+        <div id="midispur2" class="midispur"> 
+             
+            <button  id="spurnummer2" class="buttons">2</button>   
+              <div class="spur-reglerblock">
+                  <input type="range"  name="panoramaregler2" class="panorama-regler" min="0" max="100"  id="panoramaregler2" value="50">             
+                  <input type="range" name="volumenregler2" class="volume-regler" min="0" max="100"  id="volumenregler2" value="50"> 
+              </div>
+                             <select id="midiKanal2" class="midi-kanal-select" aria-label="MIDI-Kanal Spur 2"></select>
+
+                             <button onclick="zuruckspulenspur2()" id="zuruck-button2" class="buttons" title="Zurück">
+                                 <svg width="22" height="22" viewBox="0 0 22 22" style="vertical-align:middle"><polygon points="13,5 13,9 18,5 18,17 13,13 13,17 4,11" fill="#3f1717"/></svg>
+                             </button>
+               <button onclick="playspur2()" id="play-button2" class="buttons" title="Play">&#9654;</button>
+               <button onclick="stopspur2()" id="stop-button2" class="buttons" title="Stop">&#9632;</button>
+               <button onclick="vorwartsspur2()" id="vorwarts-button2" class="buttons" title="Vorwärts">&#9654;&#9654;</button>
+               <button onclick="aufnahmespur2()"   id="aufnahme2" class="buttons" title="Aufnahme">&#9679;</button>
+               <output id="anzeigespur2" class="anzeige"></output>
+               <output id="statusspur2" class="anzeige">-</output>
+                     <select id="midiBankMsb2" class="midi-bank-select" aria-label="MIDI-Bank Spur 2"></select>
+                     <select id="midiProgramm2" class="midi-programm-select"></select>
+                         <div class="spur-mute-solo">
+                             <button type="button" id="mute-midi-2" class="buttons spur-mute-button" onclick="toggleMidiMuteSpur(1)" aria-label="Mute MIDI Spur 2">x</button>
+                             <button type="button" id="solo-midi-2" class="buttons spur-solo-button" onclick="toggleSpurSolo('midi', 1)" aria-label="Solo MIDI Spur 2" aria-pressed="false" title="Solo MIDI Spur 2">S</button>
+                         </div>
+                         <div class="eingangs-pegel" aria-label="Eingangspegel MIDI Spur 2"><div id="eingangsPegelMidi2" class="eingangs-pegel-fuellung"></div></div>
+                 <div class="spur-fenster-wrapper midi-fenster-wrapper">
+                     <canvas id="midifenster2" class="midi-fenster" width="220" height="52"></canvas>
+                    <button type="button" class="fenster-loeschen-button" onclick="zeigeLoeschabfrage(this, 'loeschenspur2')" aria-label="Events MIDI Spur 2 loeschen" title="Spur-Events loeschen">●</button>
+                    <div class="fenster-loeschabfrage" aria-hidden="true">
+                        <span>Original löschen?</span>
+                        <button type="button" class="fenster-loeschabfrage-button" onclick="bestaetigeLoeschabfrage(this)">Ja</button>
+                        <button type="button" class="fenster-loeschabfrage-button" onclick="verwerfeLoeschabfrage(this)">Nein</button>
+                    </div>
+                 </div>
+        </div>
+        
+            <div id="midispur3" class="midispur">
+                <button id="spurnummer3" class="buttons">3</button>   
+                <div class="spur-reglerblock">
+                    <input type="range"  name="panoramaregler3" class="panorama-regler" min="0" max="100"  id="panoramaregler3" value="50">             
+                    <input type="range" name="volumenregler3" class="volume-regler" min="0" max="100"  id="volumenregler3" value="50"> 
+                </div>
+                <select id="midiKanal3" class="midi-kanal-select" aria-label="MIDI-Kanal Spur 3"></select>
+                <button onclick="zuruckspulenspur3()" id="zuruck-button3" class="buttons" title="Zurück">
+                    <svg width="22" height="22" viewBox="0 0 22 22" style="vertical-align:middle"><polygon points="13,5 13,9 18,5 18,17 13,13 13,17 4,11" fill="#3f1717"/></svg>
+                </button>
+                <button onclick="playspur3()" id="play-button3" class="buttons" title="Play">&#9654;</button>
+                <button onclick="stopspur3()" id="stop-button3" class="buttons" title="Stop">&#9632;</button>
+                <button onclick="vorwartsspur3()" id="vorwarts-button3" class="buttons" title="Vorwärts">&#9654;&#9654;</button>
+                 <button onclick="aufnahmespur3()" id="aufnahme3" class="buttons" title="Aufnahme">&#9679;</button>
+                 <output id="anzeigespur3" class="anzeige"></output>
+                 <output id="statusspur3" class="anzeige">-</output>
+                 <select id="midiBankMsb3" class="midi-bank-select" aria-label="MIDI-Bank Spur 3"></select>
+                 <select id="midiProgramm3" class="midi-programm-select"></select>
+                                    <div class="spur-mute-solo">
+                                        <button type="button" id="mute-midi-3" class="buttons spur-mute-button" onclick="toggleMidiMuteSpur(2)" aria-label="Mute MIDI Spur 3">x</button>
+                                        <button type="button" id="solo-midi-3" class="buttons spur-solo-button" onclick="toggleSpurSolo('midi', 2)" aria-label="Solo MIDI Spur 3" aria-pressed="false" title="Solo MIDI Spur 3">S</button>
+                                    </div>
+                    <div class="eingangs-pegel" aria-label="Eingangspegel MIDI Spur 3"><div id="eingangsPegelMidi3" class="eingangs-pegel-fuellung"></div></div>
+                                    <div class="spur-fenster-wrapper midi-fenster-wrapper">
+                                        <canvas id="midifenster3" class="midi-fenster" width="220" height="52"></canvas>
+                                        <button type="button" class="fenster-loeschen-button" onclick="zeigeLoeschabfrage(this, 'loeschenspur3')" aria-label="Events MIDI Spur 3 loeschen" title="Spur-Events loeschen">●</button>
+                                        <div class="fenster-loeschabfrage" aria-hidden="true">
+                                            <span>Original löschen?</span>
+                                            <button type="button" class="fenster-loeschabfrage-button" onclick="bestaetigeLoeschabfrage(this)">Ja</button>
+                                            <button type="button" class="fenster-loeschabfrage-button" onclick="verwerfeLoeschabfrage(this)">Nein</button>
+                                        </div>
+                                    </div>
+            
+            </div>
+               
+            
+            <div id="midispur4" class="midispur">
+                <button id="spurnummer4" class="buttons">4</button>   
+                  <div class="spur-reglerblock">
+                      <input type="range"  name="panoramaregler4" class="panorama-regler" min="0" max="100"  id="panoramaregler4" value="50">             
+                      <input type="range" name="volumenregler4" class="volume-regler" min="0" max="100"  id="volumenregler4" value="50"> 
+                  </div>
+                                        <select id="midiKanal4" class="midi-kanal-select" aria-label="MIDI-Kanal Spur 4"></select>
+                    <button onclick="zuruckspulenspur4()" id="zuruck-button4" class="buttons" title="Zurück">
+                        <svg width="22" height="22" viewBox="0 0 22 22" style="vertical-align:middle"><polygon points="13,5 13,9 18,5 18,17 13,13 13,17 4,11" fill="#3f1717"/></svg>
+                    </button>
+                    <button onclick="playspur4()" id="play-button4" class="buttons" title="Play">&#9654;</button>
+                    <button onclick="stopspur4()" id="stop-button4" class="buttons" title="Stop">&#9632;</button>
+                    <button onclick="vorwartsspur4()" id="vorwarts-button4" class="buttons" title="Vorwärts">&#9654;&#9654;</button>
+                    <button onclick="aufnahmespur4()"   id="aufnahme4" class="buttons" title="Aufnahme">&#9679;</button>
+                    <output id="anzeigespur4" class="anzeige"></output>
+                    <output id="statusspur4" class="anzeige">-</output>
+                        <select id="midiBankMsb4" class="midi-bank-select" aria-label="MIDI-Bank Spur 4"></select>
+                        <select id="midiProgramm4" class="midi-programm-select"></select>
+                        <div class="spur-mute-solo">
+                            <button type="button" id="mute-midi-4" class="buttons spur-mute-button" onclick="toggleMidiMuteSpur(3)" aria-label="Mute MIDI Spur 4">x</button>
+                            <button type="button" id="solo-midi-4" class="buttons spur-solo-button" onclick="toggleSpurSolo('midi', 3)" aria-label="Solo MIDI Spur 4" aria-pressed="false" title="Solo MIDI Spur 4">S</button>
+                        </div>
+                        <div class="eingangs-pegel" aria-label="Eingangspegel MIDI Spur 4"><div id="eingangsPegelMidi4" class="eingangs-pegel-fuellung"></div></div>
+                        <div class="spur-fenster-wrapper midi-fenster-wrapper">
+                            <canvas id="midifenster4" class="midi-fenster" width="220" height="52"></canvas>
+                            <button type="button" class="fenster-loeschen-button" onclick="zeigeLoeschabfrage(this, 'loeschenspur4')" aria-label="Events MIDI Spur 4 loeschen" title="Spur-Events loeschen">●</button>
+                            <div class="fenster-loeschabfrage" aria-hidden="true">
+                                <span>Original löschen?</span>
+                                <button type="button" class="fenster-loeschabfrage-button" onclick="bestaetigeLoeschabfrage(this)">Ja</button>
+                                <button type="button" class="fenster-loeschabfrage-button" onclick="verwerfeLoeschabfrage(this)">Nein</button>
+                            </div>
+                        </div>
+            </div>       
+           
+            <div id="audiospur1" class="audiospur">
+                   <button id="audiospurnummer1" class="buttons">1</button>   
+                   <div class="spur-reglerblock">
+                       <input type="range"  name="audiopanoramaregler1" class="panorama-regler" min="0" max="100"  id="audiopanoramaregler1" value="50">             
+                       <input type="range" name="audiovolumenregler1" class="volume-regler" min="0" max="100"  id="audiovolumenregler1" value="50"> 
+                   </div>
+        <div class="spur-layout-spacer audio-spur-label">Audio</div>
+        <button onclick="zuruckspulenaudiospur1()" id="audio-zuruck-button1" class="buttons" title="Zurück">
+            <svg width="22" height="22" viewBox="0 0 22 22" style="vertical-align:middle"><polygon points="13,5 13,9 18,5 18,17 13,13 13,17 4,11" fill="#3f1717"/></svg>
+        </button>
+        <button onclick="vorwartsaudiospur1()" id="audio-vorwarts-button1" class="buttons" title="Vorwärts">&#9654;&#9654;</button>
+        <button onclick="stopaudiospur1()" id="audio-stop-button1" class="buttons" title="Stop">&#9632;</button>
+        <button onclick="playaudiospur1()" id="audio-play-button1" class="buttons" title="Play">&#9654;</button>
+        <button onclick="aufnahmeaudiospur1()" id="audio-aufnahme1" class="buttons" title="Aufnahme">&#9679;</button>
+        <output id="anzeigeaudiospur1" class="anzeige"></output>
+        <output id="statusaudiospur1" class="anzeige">-</output>
+        <div class="audio-midi-platzhalter midi-bank-select" aria-hidden="true"></div>
+        <div class="audio-midi-platzhalter midi-programm-select" aria-hidden="true"></div>
+        <div class="spur-mute-solo">
+            <button type="button" id="mute-audio-1" class="buttons spur-mute-button" onclick="toggleAudioMuteSpur(0)" aria-label="Mute Audio Spur 1">x</button>
+            <button type="button" id="solo-audio-1" class="buttons spur-solo-button" onclick="toggleSpurSolo('audio', 0)" aria-label="Solo Audio Spur 1" aria-pressed="false" title="Solo Audio Spur 1">S</button>
+        </div>
+        <div class="eingangs-pegel" aria-label="Eingangspegel Audio Spur 1"><div id="eingangsPegelAudio1" class="eingangs-pegel-fuellung"></div></div>
+        <div class="audio-fenster-mit-zeit">
+            <canvas id="waveform1" class="waveform-canvas" width="320" height="56"></canvas>
+            <button type="button" class="fenster-loeschen-button" onclick="zeigeLoeschabfrage(this, 'loeschenaudiospur1')" aria-label="Events Audio Spur 1 loeschen" title="Spur-Events loeschen">x</button>
+            <div class="fenster-loeschabfrage" aria-hidden="true">
+                <span>Wirklich löschen?</span>
+                <button type="button" class="fenster-loeschabfrage-button" onclick="bestaetigeLoeschabfrage(this)">Ja</button>
+                <button type="button" class="fenster-loeschabfrage-button" onclick="verwerfeLoeschabfrage(this)">Nein</button>
+            </div>
+            <output id="zeitaudiospur1" class="zeitanzeige">00:00 / 00:00</output>
+        </div>
+        </div>       
+
+                <div id="audiospur2" class="audiospur">
+                                                <button id="audiospurnummer2" class="buttons">2</button>   
+            <div class="spur-reglerblock">
+                <input type="range"  name="audiopanoramaregler2" class="panorama-regler" min="0" max="100"  id="audiopanoramaregler2" value="50">             
+                <input type="range" name="audiovolumenregler2" class="volume-regler" min="0" max="100"  id="audiovolumenregler2" value="50"> 
+            </div>
+                <div class="spur-layout-spacer audio-spur-label">Audio</div>
+                <button onclick="zuruckspulenaudiospur2()" id="audio-zuruck-button2" class="buttons" title="Zurück">
+                    <svg width="22" height="22" viewBox="0 0 22 22" style="vertical-align:middle"><polygon points="13,5 13,9 18,5 18,17 13,13 13,17 4,11" fill="#3f1717"/></svg>
+                </button>
+                <button onclick="vorwartsaudiospur2()" id="audio-vorwarts-button2" class="buttons" title="Vorwärts">&#9654;&#9654;</button>
+                <button onclick="stopaudiospur2()" id="audio-stop-button2" class="buttons" title="Stop">&#9632;</button>
+                <button onclick="playaudiospur2()" id="audio-play-button2" class="buttons" title="Play">&#9654;</button>
+                <button onclick="aufnahmeaudiospur2()" id="audio-aufnahme2" class="buttons" title="Aufnahme">&#9679;</button>
+        <output id="anzeigeaudiospur2" class="anzeige"></output>
+        <output id="statusaudiospur2" class="anzeige">-</output>
+            <div class="audio-midi-platzhalter midi-bank-select" aria-hidden="true"></div>
+            <div class="audio-midi-platzhalter midi-programm-select" aria-hidden="true"></div>
+        <div class="spur-mute-solo">
+            <button type="button" id="mute-audio-2" class="buttons spur-mute-button" onclick="toggleAudioMuteSpur(1)" aria-label="Mute Audio Spur 2">x</button>
+            <button type="button" id="solo-audio-2" class="buttons spur-solo-button" onclick="toggleSpurSolo('audio', 1)" aria-label="Solo Audio Spur 2" aria-pressed="false" title="Solo Audio Spur 2">S</button>
+        </div>
+        <div class="eingangs-pegel" aria-label="Eingangspegel Audio Spur 2"><div id="eingangsPegelAudio2" class="eingangs-pegel-fuellung"></div></div>
+        <div class="audio-fenster-mit-zeit">
+            <canvas id="waveform2" class="waveform-canvas" width="320" height="56"></canvas>
+            <button type="button" class="fenster-loeschen-button" onclick="zeigeLoeschabfrage(this, 'loeschenaudiospur2')" aria-label="Events Audio Spur 2 loeschen" title="Spur-Events loeschen">x</button>
+            <div class="fenster-loeschabfrage" aria-hidden="true">
+                <span>Wirklich löschen?</span>
+                <button type="button" class="fenster-loeschabfrage-button" onclick="bestaetigeLoeschabfrage(this)">Ja</button>
+                <button type="button" class="fenster-loeschabfrage-button" onclick="verwerfeLoeschabfrage(this)">Nein</button>
+            </div>
+            <output id="zeitaudiospur2" class="zeitanzeige">00:00 / 00:00</output>
+        </div>
+        </div>       
+           
+            <!-------------------------- globale Wiederholung ---------------------------->
+        
+        <div id="globale-wiederholung-box">
+            <label class="synth-inline-checkbox" for="globaleWiederholungAktiv">
+                <input type="checkbox" id="globaleWiederholungAktiv">
+                Wiederholung (alle Spuren)
+            </label>
+            
+            <label for="globaleWiederholungStart">Start</label>
+            <input type="range" id="globaleWiederholungStart" min="0" max="32" step="1" value="0" data-ohne-skala="true" aria-label="Startposition der Wiederholung">
+            <output id="globaleWiederholungStartWert" class="anzeige">1.1.0</output>
+            <label for="globaleWiederholungEnde">Ende</label>
+            <input type="range" id="globaleWiederholungEnde" min="0" max="32" step="1" value="32" data-ohne-skala="true" aria-label="Endposition der Wiederholung">
+            <output id="globaleWiederholungEndeWert" class="anzeige">9.1.0</output>        
+        </div>
+<!-- ----------------------------------- globale Wiederholung Ende ----------------------------------- -->
+        
+<div id="tastaturhilfe-box" aria-label="Tastaturhilfe Mixer">
+            <span class="hilfe-titel"></span>
+            <output id="aktiveSpurAnzeige" class="aktive-spur-anzeige" aria-live="polite">Aktive Spur: MIDI Spur 1</output>
+            <div class="midi-in-debug-gruppe" aria-label="Midi Monitor">
+                <output id="midiInDebugStatus" class="aktive-spur-anzeige midi-in-debug-anzeige" aria-live="polite">Midi Monitor: bereit</output>
+                <button id="midiInDebugToggleButton" class="buttons midi-in-debug-toggle" type="button" aria-pressed="true">o</button>
+            </div>
+            <span>Spur wechseln: ALT + <kbd>←</kbd> <kbd>→</kbd> <kbd>↑</kbd> <kbd>↓</kbd></span>
+            <span>Volumen <kbd>↑</kbd> <kbd>↓</kbd> (mit <kbd>Shift</kbd> fein)</span>
+            <span>Panorama <kbd>Strg</kbd> <kbd>↑</kbd> <kbd>↓</kbd> (mit <kbd>Shift</kbd> fein)</span>
+            <span>Play / Stop <kbd>Leertaste</kbd></span>
+        </div>
+
+        <div id="dateienladenspeichern-box">
+
+                <div class="laden-speichern-gruppe">
+                    <p>MIDI laden</p>
+                    <button type="button" id="klaviatur-fenster-toggle-button-speicher" class="buttons" aria-controls="klaviatur-fenster" aria-expanded="false">Klaviatur öffnen</button>
+                    <input type="button" onclick="ladenspur1()" value="Midi-Spur 1 laden" class="buttons">
+                    <input type="button" onclick="ladenspur2()" value="Midi-Spur 2 laden" class="buttons">
+                    <input type="button" onclick="ladenspur3()" value="Midi-Spur 3 laden" class="buttons">
+                    <input type="button" onclick="ladenspur4()" value="Midi-Spur 4 laden" class="buttons">
+                    <input type="file" id="midi-datei-input1" accept=".mid,.midi,audio/midi,audio/mid,audio/x-midi,application/x-midi,application/octet-stream" style="display: none;">
+                    <input type="file" id="midi-datei-input2" accept=".mid,.midi,audio/midi,audio/mid,audio/x-midi,application/x-midi,application/octet-stream" style="display: none;">
+                    <input type="file" id="midi-datei-input3" accept=".mid,.midi,audio/midi,audio/mid,audio/x-midi,application/x-midi,application/octet-stream" style="display: none;">
+                    <input type="file" id="midi-datei-input4" accept=".mid,.midi,audio/midi,audio/mid,audio/x-midi,application/x-midi,application/octet-stream" style="display: none;">
+                </div>
+
+                <div class="midi-speichern-bereich">
+                    <div class="laden-speichern-gruppe midi-speichern-gruppe">
+                        <p>MIDI speichern</p>
+                        <input type="button" onclick="speichernmidispur1()" id="midi-speichern-button1" value="Midi-Spur 1 speichern" class="buttons">
+                        <input type="button" onclick="speichernmidispur2()" id="midi-speichern-button2" value="Midi-Spur 2 speichern" class="buttons">
+                        <input type="button" onclick="speichernmidispur3()" id="midi-speichern-button3" value="Midi-Spur 3 speichern" class="buttons">
+                        <input type="button" onclick="speichernmidispur4()" id="midi-speichern-button4" value="Midi-Spur 4 speichern" class="buttons">
+                        <input type="button" onclick="speichernAlleMidiSpurenAlsDateien()" id="midi-mehrspur-speichern-button" value="Alle 4 Midi-Spuren speichern" class="buttons">
+                        <input type="button" onclick="ladenMidiSpurenAusDateien()" id="midi-mehrspur-laden-button" value="Alle 4 MIDI-Spuren laden" class="buttons">
+                        <input type="file" id="midi-mehrspur-datei-input" accept=".mid,.midi,audio/midi,audio/mid,audio/x-midi,application/x-midi,application/octet-stream" multiple style="display: none;" onchange="ladeMidiSpurenAusDateiauswahl(event)">
+                    </div>
+                    <div class="laden-speichern-gruppe midi-export-optionen">
+                        <p>MIDI-Export</p>
+                        <div class="midi-export-zeile">
+                            <label for="midiExportPpqSelect">PPQ:</label>
+                            <select id="midiExportPpqSelect" class="synth-control-select" aria-label="MIDI PPQ Aufloesung">
+                                <option value="96">96</option>
+                                <option value="128">128</option>
+                                <option value="192">192</option>
+                                <option value="240">240</option>
+                                <option value="480" selected>480</option>
+                                <option value="960">960</option>
+                            </select>
+                        </div>
+                        <div class="midi-export-zeile">
+                            <label for="midiExportTempoBpmInput">Tempo:</label>
+                            <input type="number" id="midiExportTempoBpmInput" class="midi-export-zahl" min="40" max="240" step="1" value="120" aria-label="Tempo fuer MIDI Export in BPM">
+                        </div>
+                        <div class="midi-export-zeile">
+                            <label for="midiExportTempoMetaToggle" class="synth-inline-checkbox">
+                                <input type="checkbox" id="midiExportTempoMetaToggle" checked>
+                                Tempo-Meta
+                            </label>
+                        </div>
+                        <div class="midi-export-zeile">
+                            <label for="midiExportTrackNameMetaToggle" class="synth-inline-checkbox">
+                                <input type="checkbox" id="midiExportTrackNameMetaToggle" checked>
+                                Spurname-Meta
+                            </label>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="audio-laden-speichern-bereich">
+                    <div class="laden-speichern-gruppe">
+                        <p>Audio laden</p>
+                        <input type="button" onclick="ladenaudiospur1()" value="Audio-Spur 1 laden" class="buttons">
+                        <input type="button" onclick="ladenaudiospur2()" value="Audio-Spur 2 laden" class="buttons">
+                        <input type="file" id="audio-datei-input1" accept="audio/*" style="display: none;">
+                        <input type="file" id="audio-datei-input2" accept="audio/*" style="display: none;">
+                    </div>
+
+                    <div class="laden-speichern-gruppe">
+                        <p>Audio speichern</p>
+                        <input type="button" onclick="speichernaudiospur1()" id="audio-speichern-button1" value="Audio-Spur 1 speichern" class="buttons">
+                        <input type="button" onclick="speichernaudiospur2()" id="audio-speichern-button2" value="Audio-Spur 2 speichern" class="buttons">
+                    </div>
+                </div>
+
+                <div id="alle-spuren-speichern-box">
+                    <p>Projekt</p>
+                    <input type="button" onclick="ladenAlleProjektdateien()" 
+                        id="alle-spuren-laden-button" 
+                        value="<Projekt aus Ordner laden>" class="buttons">
+                    <input type="button" onclick="speichernAlleProjektdateien()" 
+                        id="alle-spuren-speichern-button" 
+                        value="Projekt in Ordner speichern" class="buttons">
+                    <input type="button" onclick="projektSchliessen()"
+                        id="projekt-schliessen-button"
+                        value="Projekt schließen und speichern" class="buttons">
+                    <output id="alle-spuren-status" class="anzeige">-</output>
+                </div>
+
+                <div id="alle-spuren-playstop-box">
+                    <input type="button" onclick="setzeAlleSpurenZurueck()"
+                        id="alle-spuren-zuruck-button"
+                        value="&#9664; Alle" class="buttons">
+                    <input type="button" onclick="zurueckSpringenAlleSpuren()"
+                        id="alle-spuren-2takte-zurueck-button"
+                        value="&#9664; 2 Takte" class="buttons" title="2 Takte zurueck">
+                    <input type="button" onclick="starteAlleSpurenUeberButton()"
+                        id="alle-spuren-start-button"
+                        value="&#9654; Start" class="buttons">
+                    <input type="button" onclick="stoppeAlleSpuren()"
+                        id="alle-spuren-stop-button"
+                            value="&#9632; Stop" class="buttons">
+                    <input type="button" onclick="vorwartsAlleSpuren()"
+                        id="alle-spuren-vorwarts-button"
+                        value="&#9654; Alle" class="buttons">
+                    <button type="button" onclick="fuehreMidiNotausschaltungAus()"
+                        id="alle-spuren-notaus-button"
+                        class="buttons notranslate" title="Panik" lang="en" translate="no">
+                        <span class="notranslate" lang="en" translate="no">Notes off</span>
+                    </button>
+                        <!-- "MIDI Notausschaltung auf allen Kanaelen" -->
+                </div>
+
+                       
+        </div>
+                                    <!-- Klaviatur Fenster -->
+            <div id="klaviatur-fenster" class="minimiert" aria-label="Klaviatur Fenster" aria-hidden="true">
+                <div id="klaviatur-fenster-kopf">
+                    <span>Klaviatur</span>
+                    <button id="klaviatur-toggle-button" type="button" class="buttons" title="Klaviatur schließen" aria-label="Klaviatur schließen">×</button>
+                </div>
+                
+                <div id="klaviatur-box">
+                    <div class="klaviatur-steuerung">
+                        <output id="klaviatur-oktave-info" class="anzeige">88 Tasten: A0 - C8</output>
+                        <label for="klaviatur-tastenbreite" class="klaviatur-groesse-label">Grösse</label>
+                        <input type="range" id="klaviatur-tastenbreite" min="15" max="60" step="1" value="30" aria-label="Breite der weissen Klaviertasten in Pixel">
+                        <output id="klaviatur-tastenbreite-wert" class="anzeige">30 px</output>
+                    </div>
+                    <div id="klaviatur-minimiert-text" aria-hidden="true">
+                        <div class="klaviatur-minimiert-icon">
+                            <span class="klaviatur-minimiert-schwarz schwarz-1"></span>
+                            <span class="klaviatur-minimiert-schwarz schwarz-2"></span>
+                            <span class="klaviatur-minimiert-schwarz schwarz-3"></span>
+                        </div>
+                        <span class="klaviatur-minimiert-label">Klaviatur</span>
+                    </div>
+                    <div id="klaviatur-3oktaven" aria-label="Klaviatur" title="Umschalten nur ueber den Fenster-Button"></div>
+                </div>
+        </div>
+            
+            <!-- Unsichtbare MIDI-Player für jede Spur -->
+            <audio id="midiPlayer1" style="display: none;"></audio>
+            <audio id="midiPlayer2" style="display: none;"></audio>
+            <audio id="midiPlayer3" style="display: none;"></audio>
+            <audio id="midiPlayer4" style="display: none;"></audio>
+            
+            <!-- Unsichtbare Audio-Player für jede Spur -->
+            <audio id="audioPlayer1" style="display: none;"></audio>
+            <audio id="audioPlayer2" style="display: none;"></audio>
+             
+                        <script src="midimixer1.js?v=20261030g"></script>    
+                    
+            
+           
+</div>
+</body>
+</html>

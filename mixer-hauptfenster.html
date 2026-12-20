@@ -1,0 +1,95 @@
+﻿<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Übersichtfenster</title>
+    <link rel="stylesheet" href="mixer-hauptfenster.css">
+</head>
+<body>
+    <main class="aufnahme-layout">
+        <header class="aufnahme-kopf">
+            <h1>Übersichtfenster</h1>
+            <p>Live-Darstellung der MIDI- und Audio-Spuren im Raster</p>
+            <div class="aufnahme-steuerung">
+                <label for="aufnahmeSpurFokus">Spurfokus</label>
+                <select id="aufnahmeSpurFokus" class="aufnahme-select">
+                    <option value="-1">Automatisch</option>
+                    <option value="0">Midi Spur 1</option>
+                    <option value="1">Midi Spur 2</option>
+                    <option value="2">Midi Spur 3</option>
+                    <option value="3">Midi Spur 4</option>
+                </select>
+                <label for="aufnahmeGridSubdivision">Quantisierung</label>
+                <select id="aufnahmeGridSubdivision" class="aufnahme-select">
+                    <option value="1">1/4</option>
+                    <option value="2">1/8</option>
+                    <option value="4" selected>1/16</option>
+                    <option value="8">1/32</option>
+                    <option value="16">1/64</option>
+                </select>
+                <label for="aufnahmeZoomRegler">Zoom</label>
+                <input type="range" id="aufnahmeZoomRegler" class="aufnahme-zoom-regler" min="50" max="800" step="10" value="100" aria-label="Zoom fuer Midi-Fenster in Prozent">
+                <output id="aufnahmeZoomStatus" class="aufnahme-status">Zoom: 100%</output>
+                <fieldset class="aufnahme-wiederholung">
+                    <legend>Wiederholung</legend>
+                    <label class="aufnahme-wiederholung-aktiv" for="aufnahmeWiederholungAktiv">
+                        <input type="checkbox" id="aufnahmeWiederholungAktiv">
+                        Alle Spuren
+                    </label>
+                    <label class="aufnahme-wiederholung-position" for="aufnahmeWiederholungStart">
+                        Start
+                        <input type="range" id="aufnahmeWiederholungStart" min="0" max="32" step="1" value="0" aria-label="Startposition der Wiederholung">
+                        <output id="aufnahmeWiederholungStartWert">1.1.0</output>
+                    </label>
+                    <label class="aufnahme-wiederholung-position" for="aufnahmeWiederholungEnde">
+                        Ende
+                        <input type="range" id="aufnahmeWiederholungEnde" min="0" max="32" step="1" value="32" aria-label="Endposition der Wiederholung">
+                        <output id="aufnahmeWiederholungEndeWert">9.1.0</output>
+                    </label>
+                </fieldset>
+                <button type="button" id="aufnahmeMetronomToggle" class="aufnahme-button" aria-pressed="false">Metronom: aus</button>
+                <div class="aufnahme-alle-steuerung" aria-label="Alle Spuren Steuerung">
+                    <button type="button" id="aufnahmeAlleZurueck" class="aufnahme-button">Zurück</button>
+                    <button type="button" id="aufnahmeAlle2TakteZurueck" class="aufnahme-button" title="2 Takte zurück">2 Takte ◀</button>
+                    <button type="button" id="aufnahmeAlleStart" class="aufnahme-button">Start</button>
+                    <button type="button" id="aufnahmeAlleStop" class="aufnahme-button">Stop</button>
+                    <button type="button" id="aufnahmeAlleVorwaerts" class="aufnahme-button">Vorwärts</button>
+                </div>
+            </div>
+        </header>
+
+        <section id="aufnahmeRaster" class="aufnahme-raster">
+            <article class="aufnahme-spur" data-spur-index="0">
+                <div class="aufnahme-spur-kopf">Midi Spur 1</div>
+                <div class="aufnahme-spur-scroll"><canvas id="aufnahme-midifenster1" class="aufnahme-canvas" width="640" height="52"></canvas><div class="aufnahme-wiederholung-overlay" aria-hidden="true"></div></div>
+            </article>
+            <article class="aufnahme-spur" data-spur-index="1">
+                <div class="aufnahme-spur-kopf">Midi Spur 2</div>
+                <div class="aufnahme-spur-scroll"><canvas id="aufnahme-midifenster2" class="aufnahme-canvas" width="640" height="52"></canvas><div class="aufnahme-wiederholung-overlay" aria-hidden="true"></div></div>
+            </article>
+            <article class="aufnahme-spur" data-spur-index="2">
+                <div class="aufnahme-spur-kopf">Midi Spur 3</div>
+                <div class="aufnahme-spur-scroll"><canvas id="aufnahme-midifenster3" class="aufnahme-canvas" width="640" height="52"></canvas><div class="aufnahme-wiederholung-overlay" aria-hidden="true"></div></div>
+            </article>
+            <article class="aufnahme-spur" data-spur-index="3">
+                <div class="aufnahme-spur-kopf">Midi Spur 4</div>
+                <div class="aufnahme-spur-scroll"><canvas id="aufnahme-midifenster4" class="aufnahme-canvas" width="640" height="52"></canvas><div class="aufnahme-wiederholung-overlay" aria-hidden="true"></div></div>
+            </article>
+            <article class="aufnahme-spur" aria-label="Audio Spur 1">
+                <div class="aufnahme-spur-kopf">Audio Spur 1</div>
+                <div class="aufnahme-spur-scroll"><canvas id="aufnahme-audiofenster1" class="aufnahme-canvas" width="640" height="52" aria-label="Raster Audio Spur 1"></canvas><div class="aufnahme-wiederholung-overlay" aria-hidden="true"></div></div>
+            </article>
+            <article class="aufnahme-spur" aria-label="Audio Spur 2">
+                <div class="aufnahme-spur-kopf">Audio Spur 2</div>
+                <div class="aufnahme-spur-scroll"><canvas id="aufnahme-audiofenster2" class="aufnahme-canvas" width="640" height="52" aria-label="Raster Audio Spur 2"></canvas><div class="aufnahme-wiederholung-overlay" aria-hidden="true"></div></div>
+            </article>
+            <div id="aufnahmeCursorOverlay" class="aufnahme-cursor-overlay" aria-hidden="true">
+                <div class="aufnahme-cursor-linie"></div>
+            </div>
+        </section>
+    </main>
+
+    <script defer src="mixer-hauptfenster.js"></script>
+</body>
+</html>
